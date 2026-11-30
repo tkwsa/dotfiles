@@ -1,0 +1,5 @@
+.last-cleanup
+.last-update-result.json
+policy-limits.json
+remote-settings.json
+*.bak

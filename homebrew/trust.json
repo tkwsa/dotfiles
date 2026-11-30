@@ -1,0 +1,7 @@
+{
+  "trustedtaps": [
+    "ankitpokhrel/jira-cli",
+    "hashicorp/tap",
+    "jesseduffield/lazygit"
+  ]
+}

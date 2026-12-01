@@ -3,7 +3,7 @@
 # Set up the dotfiles.
 #
 # Assumes this repo is cloned to ~/.config. Safe to run more than once.
-#   1. Symlinks in the home directory (~/.zshenv, ~/.zshrc, ~/.claude)
+#   1. Creates symlinks in the home directory (~/.zshenv, ~/.zshrc, ~/.claude)
 #   2. Places antigen at ~/.local/bin/antigen.zsh
 #   3. Installs the tools in mise/config.toml with mise (only if mise is installed)
 #   4. WSL only: creates %USERPROFILE%\.wezterm.lua on Windows (a loader that reads the config from WSL)
@@ -160,7 +160,7 @@ main() {
   here="$(cd "$(dirname "$0")" && pwd -P)"
   want="$(cd "${DOTFILES_DIR}" 2>/dev/null && pwd -P)" || true
   if [[ "${here}" != "${want}" ]]; then
-    [[ "${dry_run}" == true ]] || { warn "This repo must be cloned to ${DOTFILES_DIR}"; exit 1; }
+    [[ "${dry_run}" == true ]] || { warn "Run this from ${DOTFILES_DIR} (or use --dry-run)"; exit 1; }
     warn "Running from outside ${DOTFILES_DIR}. Showing what would be done for ${DOTFILES_DIR}"
   fi
 

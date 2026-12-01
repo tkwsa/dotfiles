@@ -1,12 +1,12 @@
 # CLAUDE.md - dotfiles repository (~/.config)
 
-Repository for development environment dotfiles (`~/.config`). Config files for each tool are managed together in Git.
+Dotfiles for my development environment, cloned as `~/.config`. Each tool's config is managed in this one Git repo.
 
 ## Directory Structure
 
 ```
 ~/.config/
-├── claude/          # Claude Code config (hooks, agents, rules, skills, commands)
+├── claude/          # Claude Code config (settings, hooks, agents, rules, skills)
 ├── git/             # Git config (hooks, ignore)
 ├── homebrew/        # Homebrew trusted taps
 ├── mise/            # mise (runtime version manager) config
@@ -32,6 +32,8 @@ Repository for development environment dotfiles (`~/.config`). Config files for 
 ## Language
 
 - Write in English by default: code comments, script messages, docs, commit messages, and PRs
+- Exception: Claude's instruction files under `claude/` (`AGENTS.md`, `rules/`, `skills/`, `agents/`) keep their current language
+- Existing files are not translated retroactively; switch them to English when you edit them for other reasons
 - `README.md` is the English source and `README.ja.md` is its Japanese translation. Update both together
 
 ## Development Workflow

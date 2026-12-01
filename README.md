@@ -1,54 +1,121 @@
+# dotfiles
+
+English | [日本語](README.ja.md)
+
+My development environment config, managed as `~/.config`. The same config is used on macOS and on Windows (WezTerm + WSL).
+
 ## Contents
 
-- vim(Neovim) config
-- wezterm config
-- starship config
-- zsh config
+| Directory / File | Description |
+|---|---|
+| `claude/` | Claude Code (settings, hooks, agents, rules, skills). Linked from `~/.claude` |
+| `git/` | Global Git hooks and ignore (hooks need `core.hooksPath`; see [Local-only settings](#4-local-only-settings)) |
+| `homebrew/` | Trusted Homebrew taps |
+| `mise/` | Tools installed with mise (runtime version manager) |
+| `nvim/` | Neovim (lazy.nvim) |
+| `tmux/` | tmux |
+| `wezterm/` | WezTerm |
+| `zsh/` | zsh (`.zshenv`, `.zshrc`). Linked from `~/.zshenv` and `~/.zshrc` |
+| `starship.toml` | starship prompt |
+| `nodemon.json` | nodemon |
+| `setup.sh` | Setup script |
 
-## zsh setup
+## Setup
 
-### Requirements
+### 1. Clone
 
-- zsh
-- [Homebrew](https://brew.sh/)
-- [Antigen](https://github.com/zsh-users/antigen) - `~/.local/bin/antigen.zsh` に配置
-- [starship](https://starship.rs/)
-- [Neovim](https://neovim.io/) - vim alias用
-- [pyenv](https://github.com/pyenv/pyenv)
-- [ghcup](https://www.haskell.org/ghcup/) - Haskell toolchain
-- [mise](https://mise.jdx.dev/) - runtime version manager
-- [fzf](https://github.com/junegunn/fzf) - `~/.local/bin/.fzf.zsh` に配置
-- [ripgrep](https://github.com/BurntSushi/ripgrep) - fzfのデフォルトコマンド用
-- [lazygit](https://github.com/jesseduffield/lazygit)
-- libpq - `brew install libpq`
-- [Google Cloud SDK](https://cloud.google.com/sdk) (optional)
+This repo is used as `~/.config` itself. If `~/.config` already exists, move it aside before cloning, then copy back what you need.
 
-## Neovim setup
+```sh
+mv ~/.config ~/.config.bak  # only if ~/.config exists
+git clone https://github.com/tkwsa/dotfiles.git ~/.config
+```
 
-### Requirements
+### 2. Install prerequisites
 
-- [Neovim](https://neovim.io/) >= 0.9.0
-- Git
-- [Nerd Font](https://www.nerdfonts.com/) - アイコン表示用
-- C compiler (gcc/clang) - treesitter用
-- [Node.js](https://nodejs.org/) + yarn - markdown-preview.nvim用
-- [ripgrep](https://github.com/BurntSushi/ripgrep) - telescope用
-- [fd](https://github.com/sharkdp/fd) - telescope用 (optional)
-- [lazygit](https://github.com/jesseduffield/lazygit) - lazygit.nvim用
-- [gh CLI](https://cli.github.com/) - gh.nvim用
+Install the tools listed under "Required" in [Requirements](#requirements) first.
+
+### 3. Run setup.sh
+
+```sh
+~/.config/setup.sh --dry-run  # show what would be done
+~/.config/setup.sh
+```
+
+`setup.sh` does the following. It is safe to run more than once.
+
+- Creates symlinks for `~/.zshenv`, `~/.zshrc`, and `~/.claude`
+- Places [antigen](https://github.com/zsh-users/antigen) at `~/.local/bin/antigen.zsh`
+- Runs `mise install` to install the tools in `mise/config.toml` (only if mise is installed)
+- WSL only: creates `%USERPROFILE%\.wezterm.lua` on the Windows side, a loader that reads `~/.config/wezterm` from WSL
+
+Existing files are moved to `<name>.bak.<timestamp>` before being replaced.
+
+If you have already started Claude Code, `~/.claude` is a real directory and the whole directory is moved to `~/.claude.bak.<timestamp>`.
+Login credentials and history are not tracked by git, so copy back what you need (`.credentials.json`, `projects/`, `settings.local.json`, etc.) into `~/.config/claude/`.
+
+### 4. Local-only settings
+
+The following files are not tracked by git. Create them by hand as needed.
+
+| File | Purpose |
+|---|---|
+| `zsh/.env.local` | Machine-specific values such as tokens (loaded from `.zshenv`) |
+| `claude/settings.local.json` | Machine-specific Claude Code settings |
+| `pnpm/auth.ini` | pnpm credentials |
+
+To use the global hooks in `git/hooks` (e.g. copying `.env` when a worktree is created), also run:
+
+```sh
+git config --global core.hooksPath ~/.config/git/hooks
+```
+
+## Windows + WSL
+
+- Install WezTerm natively on Windows. On startup it opens tmux in WSL (default: `Ubuntu-24.04`)
+- Install the fonts on the Windows side
+- Run `setup.sh` inside WSL. WezTerm reads the config files directly from WSL, so nothing needs to be copied to Windows
+- If you use a different WSL distribution name, update `config.default_domain` in `wezterm/wezterm.lua` as well
+
+## Requirements
+
+### Required
+
+| Tool | Purpose |
+|---|---|
+| zsh | Shell |
+| Git | |
+| curl | Downloads antigen in `setup.sh` |
+| [mise](https://mise.jdx.dev/) | Installs Node.js, Python, Neovim, lazygit, etc. |
+| [starship](https://starship.rs/) | Prompt |
+| [pyenv](https://github.com/pyenv/pyenv) | Initialized in `.zshrc` (`PYENV_ROOT` is `~/.config/.pyenv`) |
+| [tmux](https://github.com/tmux/tmux) | Started automatically by WezTerm. On macOS, `/opt/homebrew/bin/tmux` is used |
+| [WezTerm](https://wezfurlong.org/wezterm/) | Terminal |
+| [Nerd Font](https://www.nerdfonts.com/) | Icons in WezTerm, starship, and Neovim. The main font is [Firge35Nerd Console](https://github.com/yuru7/Firge) |
+| [Roboto](https://fonts.google.com/specimen/Roboto) | WezTerm window frame |
+
+### Optional
+
+| Tool | Purpose |
+|---|---|
+| [Homebrew](https://brew.sh/) | Package manager on macOS. On Linux, loaded if present under `/home/linuxbrew` |
+| [fzf](https://github.com/junegunn/fzf) | Loaded if placed at `~/.local/bin/.fzf.zsh` |
+| [ripgrep](https://github.com/BurntSushi/ripgrep) | Default command for fzf, telescope |
+| [fd](https://github.com/sharkdp/fd) | telescope |
+| [gh](https://cli.github.com/) | gh.nvim, Claude Code skills |
+| [ghcup](https://www.haskell.org/ghcup/) | Haskell |
+| libpq | `psql`, etc. (macOS: `brew install libpq`) |
+| [Google Cloud SDK](https://cloud.google.com/sdk) | Loaded if placed at `~/.local/bin/google-cloud-sdk` |
+| [Claude Code](https://docs.claude.com/en/docs/claude-code) | AI assistant. Config lives in `claude/` |
+
+### Neovim
+
+- Neovim >= 0.9.0 (installed by mise)
+- C compiler (gcc / clang): treesitter
+- Node.js + yarn: markdown-preview.nvim
 - [GitHub Copilot](https://github.com/features/copilot) subscription (optional)
 
-## wezterm setup
+## Development
 
-### Requirements
-
-- [WezTerm](https://wezfurlong.org/wezterm/)
-- [Firge35Nerd Console](https://github.com/yuru7/Firge) - メインフォント
-- [Roboto](https://fonts.google.com/specimen/Roboto) - window frame用
-
-## starship setup
-
-### Requirements
-
-- [starship](https://starship.rs/)
-- [Nerd Font](https://www.nerdfonts.com/) - アイコン表示用
+- `main` is protected. Create a branch and merge through a PR
+- After changing a config, restart the tool to check it (Claude Code also needs a restart for `settings.json` and hooks)

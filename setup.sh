@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
-# dotfiles のセットアップ
+# Set up the dotfiles.
 #
-# ~/.config に clone したこのリポを前提に、次を行う。何度実行してもよい。
-#   1. ホームへのシンボリックリンク（~/.zshenv, ~/.zshrc, ~/.claude）
-#   2. antigen を ~/.local/bin/antigen.zsh に配置
-#   3. mise で config.toml のツールを入れる（mise がある場合のみ）
-#   4. WSL のみ: Windows 側の %USERPROFILE%\.wezterm.lua（WSL 上の設定を読むローダー）を作る
+# Assumes this repo is cloned to ~/.config. Safe to run more than once.
+#   1. Symlinks in the home directory (~/.zshenv, ~/.zshrc, ~/.claude)
+#   2. Places antigen at ~/.local/bin/antigen.zsh
+#   3. Installs the tools in mise/config.toml with mise (only if mise is installed)
+#   4. WSL only: creates %USERPROFILE%\.wezterm.lua on Windows (a loader that reads the config from WSL)
 #
-# 既存のファイルがリンク先と違う場合は <name>.bak.<日時> に退避してから置き換える。
+# Existing files that differ from the target are moved to <name>.bak.<timestamp> first.
 #
 # Usage: ./setup.sh [--dry-run]
 
@@ -35,28 +35,28 @@ run() {
 
 backup() {
   local target="$1"
-  log "退避: ${target} -> ${target}.bak.${TIMESTAMP}"
+  log "Backing up: ${target} -> ${target}.bak.${TIMESTAMP}"
   run mv "${target}" "${target}.bak.${TIMESTAMP}"
 }
 
-# link <リポ内のパス> <リンクを置くパス>
+# link <path in repo> <link path>
 link() {
   local src="$1" dest="$2"
 
   if [[ ! -e "${src}" ]]; then
-    warn "リンク元がない: ${src}"
+    warn "Source not found: ${src}"
     return
   fi
 
   if [[ -L "${dest}" && "${dest}" -ef "${src}" ]]; then
-    log "作成済み: ${dest}"
+    log "Already set up: ${dest}"
     return
   fi
   if [[ -e "${dest}" || -L "${dest}" ]]; then
     backup "${dest}"
   fi
 
-  log "リンク: ${dest} -> ${src}"
+  log "Linking: ${dest} -> ${src}"
   run ln -s "${src}" "${dest}"
 }
 
@@ -68,44 +68,44 @@ setup_links() {
 
 setup_antigen() {
   if [[ -f "${ANTIGEN_PATH}" ]]; then
-    log "作成済み: ${ANTIGEN_PATH}"
+    log "Already set up: ${ANTIGEN_PATH}"
     return
   fi
-  log "antigen を取得: ${ANTIGEN_PATH}"
+  log "Downloading antigen: ${ANTIGEN_PATH}"
   run mkdir -p "$(dirname "${ANTIGEN_PATH}")"
-  # 途中で切れたファイルが「作成済み」扱いで残らないよう、一時ファイルに落としてから置く
+  # Download to a temp file so an interrupted download is not left behind as "already set up"
   run curl -fsSL "${ANTIGEN_URL}" -o "${ANTIGEN_PATH}.tmp"
   run mv "${ANTIGEN_PATH}.tmp" "${ANTIGEN_PATH}"
 }
 
 setup_mise() {
   if ! command -v mise >/dev/null 2>&1; then
-    warn "mise がないので、ツールの導入を飛ばす（README の前提ツールを参照）"
+    warn "mise not found, skipping tool installation (see Requirements in README)"
     return
   fi
-  # 実行したディレクトリの mise.toml を巻き込まないよう、dotfiles の場所で実行する
+  # Run in the dotfiles dir so a mise.toml in the current directory is not picked up
   log "mise install"
   run mise -C "${DOTFILES_DIR}" install
 }
 
-# Windows の WezTerm から WSL 上の ~/.config/wezterm を読み込むローダーを作る
+# Create a loader so WezTerm on Windows reads ~/.config/wezterm from WSL
 setup_wezterm_windows() {
   [[ -n "${WSL_DISTRO_NAME:-}" ]] || return 0
 
   local win_profile win_home loader config_dir expected
-  # cmd.exe の出力はユーザー名に日本語があると文字化けするので、UTF-8 で返す PowerShell を使う
-  # shellcheck disable=SC2016 # $env:USERPROFILE は PowerShell 側で展開する
+  # cmd.exe output is garbled when the user name has non-ASCII characters, so use PowerShell with UTF-8
+  # shellcheck disable=SC2016 # $env:USERPROFILE is expanded by PowerShell
   win_profile="$(powershell.exe -NoProfile -Command \
     '[Console]::OutputEncoding=[Text.Encoding]::UTF8; $env:USERPROFILE' 2>/dev/null | tr -d '\r')" || true
   win_home="$(wslpath "${win_profile}" 2>/dev/null)" || true
   if [[ -z "${win_profile}" || ! -d "${win_home}" ]]; then
-    warn "Windows のユーザーフォルダがわからないので、WezTerm のローダー作成を飛ばす"
+    warn "Windows user folder not found, skipping the WezTerm loader"
     return
   fi
   loader="${win_home}/.wezterm.lua"
 
-  # 例: \\wsl.localhost\Ubuntu-24.04\home\me\.config\wezterm
-  # shellcheck disable=SC1003 # '\\' は tr に渡すバックスラッシュ 1 文字
+  # e.g. \\wsl.localhost\Ubuntu-24.04\home\me\.config\wezterm
+  # shellcheck disable=SC1003 # '\\' is a single backslash passed to tr
   config_dir="\\\\wsl.localhost\\${WSL_DISTRO_NAME}$(tr '/' '\\' <<<"${DOTFILES_DIR}")\\wezterm"
 
   expected="$(cat <<EOF
@@ -123,14 +123,14 @@ return config
 EOF
 )"
 
-  # Windows 側で編集されると CRLF になるので、改行コードの違いは無視して比べる
+  # Files edited on Windows may have CRLF line endings, so ignore them when comparing
   if [[ -f "${loader}" && "$(tr -d '\r' <"${loader}")" == "${expected}" ]]; then
-    log "作成済み: ${loader}"
+    log "Already set up: ${loader}"
     return
   fi
   [[ -e "${loader}" ]] && backup "${loader}"
 
-  log "WezTerm のローダーを作成: ${loader}"
+  log "Creating WezTerm loader: ${loader}"
   if [[ "${dry_run}" == true ]]; then
     printf '%s\n' "${expected}"
   else
@@ -143,25 +143,25 @@ main() {
     case "$1" in
       --dry-run) dry_run=true ;;
       -h | --help)
-        # 先頭のコメントブロック（shebang の次から最初の非コメント行まで）を表示する
+        # Print the header comment block (from after the shebang to the first non-comment line)
         sed -n '2,${/^#/!q;s/^# \{0,1\}//p;}' "$0"
         exit 0
         ;;
       *)
-        warn "不明な引数: $1"
+        warn "Unknown argument: $1"
         exit 1
         ;;
     esac
     shift
   done
 
-  # リンクは常に ~/.config を指すので、別の場所（worktree など）からの実行は dry-run だけ許す
+  # Links always point to ~/.config, so running from elsewhere (e.g. a worktree) is allowed only with --dry-run
   local here want
   here="$(cd "$(dirname "$0")" && pwd -P)"
   want="$(cd "${DOTFILES_DIR}" 2>/dev/null && pwd -P)" || true
   if [[ "${here}" != "${want}" ]]; then
-    [[ "${dry_run}" == true ]] || { warn "このリポは ${DOTFILES_DIR} に clone して使う前提"; exit 1; }
-    warn "${DOTFILES_DIR} 以外から実行している。内容は ${DOTFILES_DIR} を対象に表示する"
+    [[ "${dry_run}" == true ]] || { warn "This repo must be cloned to ${DOTFILES_DIR}"; exit 1; }
+    warn "Running from outside ${DOTFILES_DIR}. Showing what would be done for ${DOTFILES_DIR}"
   fi
 
   setup_links
@@ -169,7 +169,7 @@ main() {
   setup_mise
   setup_wezterm_windows
 
-  log "完了。新しいシェルを開くと反映される"
+  log "Done. Open a new shell to apply the changes"
 }
 
 main "$@"

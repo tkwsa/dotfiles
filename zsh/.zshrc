@@ -11,9 +11,15 @@ limit coredumpsize 0
 bindkey -d
 bindkey -e
 
-# homebrew
-eval "$(/opt/homebrew/bin/brew shellenv)"
-FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
+# homebrew (macOS: /opt/homebrew, Linux/WSL: /home/linuxbrew。未インストールならスキップ)
+for _brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  if [[ -x "$_brew" ]]; then
+    eval "$("$_brew" shellenv)"
+    FPATH="${HOMEBREW_PREFIX}/share/zsh/site-functions:${FPATH}"
+    break
+  fi
+done
+unset _brew
 
 # antigen
 source $HOME/.local/bin/antigen.zsh
@@ -63,7 +69,12 @@ eval "$(pyenv init -)"
 [ -f "$HOME/.ghcup/env" ] && source "$HOME/.ghcup/env"
 
 # alias
-alias ls='ls -FG'
+# BSD ls (macOS) は -G、GNU ls (Linux/WSL) は --color でカラー表示
+if [[ "$OSTYPE" == darwin* ]]; then
+  alias ls='ls -FG'
+else
+  alias ls='ls -F --color=auto'
+fi
 alias vim='nvim'
 
 # Claude Code を Headroom 経由で起動 (既定は OFF, HEADROOM_ENABLE=1 で有効化)

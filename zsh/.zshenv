@@ -47,7 +47,7 @@ unsetopt list_types
 export _ANTIGEN_INSTALL_DIR=${HOME}/.local/bin
 
 # libpq
-export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+[[ -d /opt/homebrew/opt/libpq/bin ]] && export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
 # fzf
 export FZF_DEFAULT_COMMAND='rg --files --hidden --glob "!.git"'

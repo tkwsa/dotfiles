@@ -1,68 +1,70 @@
 # dotfiles
 
-`~/.config` で管理している開発環境の設定一式。macOS と Windows（WezTerm + WSL）で同じ設定を使う。
+English | [日本語](README.ja.md)
+
+My development environment config, managed as `~/.config`. The same config is used on macOS and on Windows (WezTerm + WSL).
 
 ## Contents
 
-| ディレクトリ / ファイル | 内容 |
+| Directory / File | Description |
 |---|---|
-| `claude/` | Claude Code（settings, hooks, agents, rules, skills）。`~/.claude` からリンク |
-| `git/` | Git のグローバル hooks・ignore（hooks は `core.hooksPath` の設定が必要。[手元だけの設定](#4-手元だけの設定)を参照） |
-| `homebrew/` | Homebrew の信頼する tap |
-| `mise/` | mise（ランタイムのバージョン管理）で入れるツール |
-| `nvim/` | Neovim（lazy.nvim） |
+| `claude/` | Claude Code (settings, hooks, agents, rules, skills). Linked from `~/.claude` |
+| `git/` | Global Git hooks and ignore (hooks need `core.hooksPath`; see [Local-only settings](#4-local-only-settings)) |
+| `homebrew/` | Trusted Homebrew taps |
+| `mise/` | Tools installed with mise (runtime version manager) |
+| `nvim/` | Neovim (lazy.nvim) |
 | `tmux/` | tmux |
 | `wezterm/` | WezTerm |
-| `zsh/` | zsh（`.zshenv`, `.zshrc`）。`~/.zshenv` `~/.zshrc` からリンク |
-| `starship.toml` | starship のプロンプト |
+| `zsh/` | zsh (`.zshenv`, `.zshrc`). Linked from `~/.zshenv` and `~/.zshrc` |
+| `starship.toml` | starship prompt |
 | `nodemon.json` | nodemon |
-| `setup.sh` | セットアップスクリプト |
+| `setup.sh` | Setup script |
 
 ## Setup
 
-### 1. clone
+### 1. Clone
 
-このリポは `~/.config` そのものとして使う。`~/.config` がすでにある場合は退避してから clone し、必要なものを戻す。
+This repo is used as `~/.config` itself. If `~/.config` already exists, move it aside before cloning, then copy back what you need.
 
 ```sh
-mv ~/.config ~/.config.bak  # ~/.config がある場合のみ
+mv ~/.config ~/.config.bak  # only if ~/.config exists
 git clone https://github.com/tkwsa/dotfiles.git ~/.config
 ```
 
-### 2. 前提ツールを入れる
+### 2. Install prerequisites
 
-[Requirements](#requirements) の「必須」を先に入れておく。
+Install the tools listed under "Required" in [Requirements](#requirements) first.
 
-### 3. setup.sh を実行
+### 3. Run setup.sh
 
 ```sh
-~/.config/setup.sh --dry-run  # 何をするかだけ表示
+~/.config/setup.sh --dry-run  # show what would be done
 ~/.config/setup.sh
 ```
 
-`setup.sh` は次を行う。何度実行してもよい。
+`setup.sh` does the following. It is safe to run more than once.
 
-- `~/.zshenv` `~/.zshrc` `~/.claude` のシンボリックリンクを作る
-- [antigen](https://github.com/zsh-users/antigen) を `~/.local/bin/antigen.zsh` に置く
-- `mise install` で `mise/config.toml` のツールを入れる（mise がある場合のみ）
-- WSL のみ: Windows 側に `%USERPROFILE%\.wezterm.lua` を作る。WSL 上の `~/.config/wezterm` を読み込むローダー
+- Creates symlinks for `~/.zshenv`, `~/.zshrc`, and `~/.claude`
+- Places [antigen](https://github.com/zsh-users/antigen) at `~/.local/bin/antigen.zsh`
+- Runs `mise install` to install the tools in `mise/config.toml` (only if mise is installed)
+- WSL only: creates `%USERPROFILE%\.wezterm.lua` on the Windows side, a loader that reads `~/.config/wezterm` from WSL
 
-既存のファイルがあれば `<name>.bak.<日時>` に退避してから置き換える。
+Existing files are moved to `<name>.bak.<timestamp>` before being replaced.
 
-先に Claude Code を起動していて `~/.claude` が実ディレクトリになっている場合は、丸ごと `~/.claude.bak.<日時>` に退避される。
-ログイン情報や履歴は git 管理外なので、必要なもの（`.credentials.json`、`projects/`、`settings.local.json` など）を `~/.config/claude/` に戻す。
+If you have already started Claude Code, `~/.claude` is a real directory and the whole directory is moved to `~/.claude.bak.<timestamp>`.
+Login credentials and history are not tracked by git, so copy back what you need (`.credentials.json`, `projects/`, `settings.local.json`, etc.) into `~/.config/claude/`.
 
-### 4. 手元だけの設定
+### 4. Local-only settings
 
-次のファイルは git 管理外。必要に応じて手で作る。
+The following files are not tracked by git. Create them by hand as needed.
 
-| ファイル | 用途 |
+| File | Purpose |
 |---|---|
-| `zsh/.env.local` | トークンなど環境固有の値（`.zshenv` から読み込む） |
-| `claude/settings.local.json` | Claude Code のマシン固有の設定 |
-| `pnpm/auth.ini` | pnpm の認証情報 |
+| `zsh/.env.local` | Machine-specific values such as tokens (loaded from `.zshenv`) |
+| `claude/settings.local.json` | Machine-specific Claude Code settings |
+| `pnpm/auth.ini` | pnpm credentials |
 
-`git/hooks` のグローバル hooks（worktree 作成時に `.env` をコピーするなど）を使う場合は、次も設定する。
+To use the global hooks in `git/hooks` (e.g. copying `.env` when a worktree is created), also run:
 
 ```sh
 git config --global core.hooksPath ~/.config/git/hooks
@@ -70,50 +72,50 @@ git config --global core.hooksPath ~/.config/git/hooks
 
 ## Windows + WSL
 
-- WezTerm は Windows にネイティブで入れ、起動時に WSL（既定は `Ubuntu-24.04`）の tmux を開く
-- フォントは Windows 側に入れる
-- `setup.sh` は WSL 内で実行する。WezTerm の設定は WSL 上のファイルを直接読むので、Windows 側にコピーは要らない
-- WSL のディストリビューション名を変えた場合は `wezterm/wezterm.lua` の `config.default_domain` も合わせる
+- Install WezTerm natively on Windows. On startup it opens tmux in WSL (default: `Ubuntu-24.04`)
+- Install the fonts on the Windows side
+- Run `setup.sh` inside WSL. WezTerm reads the config files directly from WSL, so nothing needs to be copied to Windows
+- If you use a different WSL distribution name, update `config.default_domain` in `wezterm/wezterm.lua` as well
 
 ## Requirements
 
-### 必須
+### Required
 
-| ツール | 用途 |
+| Tool | Purpose |
 |---|---|
-| zsh | シェル |
+| zsh | Shell |
 | Git | |
-| curl | `setup.sh` で antigen を取得 |
-| [mise](https://mise.jdx.dev/) | Node.js / Python / Neovim / lazygit などを入れる |
-| [starship](https://starship.rs/) | プロンプト |
-| [pyenv](https://github.com/pyenv/pyenv) | `.zshrc` で初期化する（`PYENV_ROOT` は `~/.config/.pyenv`） |
-| [tmux](https://github.com/tmux/tmux) | WezTerm から自動で起動する。macOS では `/opt/homebrew/bin/tmux` を使う |
-| [WezTerm](https://wezfurlong.org/wezterm/) | ターミナル |
-| [Nerd Font](https://www.nerdfonts.com/) | WezTerm / starship / Neovim のアイコン。メインは [Firge35Nerd Console](https://github.com/yuru7/Firge) |
-| [Roboto](https://fonts.google.com/specimen/Roboto) | WezTerm のウィンドウフレーム |
+| curl | Downloads antigen in `setup.sh` |
+| [mise](https://mise.jdx.dev/) | Installs Node.js, Python, Neovim, lazygit, etc. |
+| [starship](https://starship.rs/) | Prompt |
+| [pyenv](https://github.com/pyenv/pyenv) | Initialized in `.zshrc` (`PYENV_ROOT` is `~/.config/.pyenv`) |
+| [tmux](https://github.com/tmux/tmux) | Started automatically by WezTerm. On macOS, `/opt/homebrew/bin/tmux` is used |
+| [WezTerm](https://wezfurlong.org/wezterm/) | Terminal |
+| [Nerd Font](https://www.nerdfonts.com/) | Icons in WezTerm, starship, and Neovim. The main font is [Firge35Nerd Console](https://github.com/yuru7/Firge) |
+| [Roboto](https://fonts.google.com/specimen/Roboto) | WezTerm window frame |
 
-### 任意
+### Optional
 
-| ツール | 用途 |
+| Tool | Purpose |
 |---|---|
-| [Homebrew](https://brew.sh/) | macOS のパッケージ管理。Linux では `/home/linuxbrew` にあれば読み込む |
-| [fzf](https://github.com/junegunn/fzf) | `~/.local/bin/.fzf.zsh` に置くと読み込む |
-| [ripgrep](https://github.com/BurntSushi/ripgrep) | fzf のデフォルトコマンド、telescope |
+| [Homebrew](https://brew.sh/) | Package manager on macOS. On Linux, loaded if present under `/home/linuxbrew` |
+| [fzf](https://github.com/junegunn/fzf) | Loaded if placed at `~/.local/bin/.fzf.zsh` |
+| [ripgrep](https://github.com/BurntSushi/ripgrep) | Default command for fzf, telescope |
 | [fd](https://github.com/sharkdp/fd) | telescope |
-| [gh](https://cli.github.com/) | gh.nvim、Claude Code のスキル |
+| [gh](https://cli.github.com/) | gh.nvim, Claude Code skills |
 | [ghcup](https://www.haskell.org/ghcup/) | Haskell |
-| libpq | `psql` など（macOS: `brew install libpq`） |
-| [Google Cloud SDK](https://cloud.google.com/sdk) | `~/.local/bin/google-cloud-sdk` に置くと読み込む |
-| [Claude Code](https://docs.claude.com/en/docs/claude-code) | AI。設定は `claude/` |
+| libpq | `psql`, etc. (macOS: `brew install libpq`) |
+| [Google Cloud SDK](https://cloud.google.com/sdk) | Loaded if placed at `~/.local/bin/google-cloud-sdk` |
+| [Claude Code](https://docs.claude.com/en/docs/claude-code) | AI assistant. Config lives in `claude/` |
 
 ### Neovim
 
-- Neovim >= 0.9.0（mise で入る）
-- C コンパイラ（gcc / clang）: treesitter
+- Neovim >= 0.9.0 (installed by mise)
+- C compiler (gcc / clang): treesitter
 - Node.js + yarn: markdown-preview.nvim
-- [GitHub Copilot](https://github.com/features/copilot) のサブスクリプション（任意）
+- [GitHub Copilot](https://github.com/features/copilot) subscription (optional)
 
 ## Development
 
-- `main` は保護されている。ブランチを切って PR でマージする
-- 設定を変えたらツールを再起動して確かめる（Claude Code の `settings.json` や hooks も再起動が必要）
+- `main` is protected. Create a branch and merge through a PR
+- After changing a config, restart the tool to check it (Claude Code also needs a restart for `settings.json` and hooks)

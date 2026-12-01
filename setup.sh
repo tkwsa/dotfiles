@@ -73,7 +73,9 @@ setup_antigen() {
   fi
   log "antigen を取得: ${ANTIGEN_PATH}"
   run mkdir -p "$(dirname "${ANTIGEN_PATH}")"
-  run curl -fsSL "${ANTIGEN_URL}" -o "${ANTIGEN_PATH}"
+  # 途中で切れたファイルが「作成済み」扱いで残らないよう、一時ファイルに落としてから置く
+  run curl -fsSL "${ANTIGEN_URL}" -o "${ANTIGEN_PATH}.tmp"
+  run mv "${ANTIGEN_PATH}.tmp" "${ANTIGEN_PATH}"
 }
 
 setup_mise() {
@@ -81,27 +83,35 @@ setup_mise() {
     warn "mise がないので、ツールの導入を飛ばす（README の前提ツールを参照）"
     return
   fi
+  # 実行したディレクトリの mise.toml を巻き込まないよう、dotfiles の場所で実行する
   log "mise install"
-  run mise install
+  run mise -C "${DOTFILES_DIR}" install
 }
 
 # Windows の WezTerm から WSL 上の ~/.config/wezterm を読み込むローダーを作る
 setup_wezterm_windows() {
   [[ -n "${WSL_DISTRO_NAME:-}" ]] || return 0
 
-  local win_profile win_home loader expected
-  win_profile="$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')" || true
-  if [[ -z "${win_profile}" ]]; then
+  local win_profile win_home loader config_dir expected
+  # cmd.exe の出力はユーザー名に日本語があると文字化けするので、UTF-8 で返す PowerShell を使う
+  # shellcheck disable=SC2016 # $env:USERPROFILE は PowerShell 側で展開する
+  win_profile="$(powershell.exe -NoProfile -Command \
+    '[Console]::OutputEncoding=[Text.Encoding]::UTF8; $env:USERPROFILE' 2>/dev/null | tr -d '\r')" || true
+  win_home="$(wslpath "${win_profile}" 2>/dev/null)" || true
+  if [[ -z "${win_profile}" || ! -d "${win_home}" ]]; then
     warn "Windows のユーザーフォルダがわからないので、WezTerm のローダー作成を飛ばす"
     return
   fi
-  win_home="$(wslpath "${win_profile}")"
   loader="${win_home}/.wezterm.lua"
+
+  # 例: \\wsl.localhost\Ubuntu-24.04\home\me\.config\wezterm
+  # shellcheck disable=SC1003 # '\\' は tr に渡すバックスラッシュ 1 文字
+  config_dir="\\\\wsl.localhost\\${WSL_DISTRO_NAME}$(tr '/' '\\' <<<"${DOTFILES_DIR}")\\wezterm"
 
   expected="$(cat <<EOF
 local wezterm = require 'wezterm'
 
-local config_dir = [[\\\\wsl.localhost\\${WSL_DISTRO_NAME}${DOTFILES_DIR//\//\\}\\wezterm]]
+local config_dir = [[${config_dir}]]
 
 package.path = config_dir .. '/?.lua;'
   .. config_dir .. '/?/init.lua;'
@@ -121,7 +131,11 @@ EOF
   [[ -e "${loader}" ]] && backup "${loader}"
 
   log "WezTerm のローダーを作成: ${loader}"
-  [[ "${dry_run}" == true ]] || printf '%s\n' "${expected}" >"${loader}"
+  if [[ "${dry_run}" == true ]]; then
+    printf '%s\n' "${expected}"
+  else
+    printf '%s\n' "${expected}" >"${loader}"
+  fi
 }
 
 main() {

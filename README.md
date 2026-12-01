@@ -7,13 +7,15 @@
 | ディレクトリ / ファイル | 内容 |
 |---|---|
 | `claude/` | Claude Code（settings, hooks, agents, rules, skills）。`~/.claude` からリンク |
-| `git/` | Git のグローバル hooks・ignore |
+| `git/` | Git のグローバル hooks・ignore（hooks は `core.hooksPath` の設定が必要。[手元だけの設定](#4-手元だけの設定)を参照） |
+| `homebrew/` | Homebrew の信頼する tap |
 | `mise/` | mise（ランタイムのバージョン管理）で入れるツール |
 | `nvim/` | Neovim（lazy.nvim） |
 | `tmux/` | tmux |
 | `wezterm/` | WezTerm |
 | `zsh/` | zsh（`.zshenv`, `.zshrc`）。`~/.zshenv` `~/.zshrc` からリンク |
 | `starship.toml` | starship のプロンプト |
+| `nodemon.json` | nodemon |
 | `setup.sh` | セットアップスクリプト |
 
 ## Setup
@@ -47,6 +49,9 @@ git clone https://github.com/tkwsa/dotfiles.git ~/.config
 
 既存のファイルがあれば `<name>.bak.<日時>` に退避してから置き換える。
 
+先に Claude Code を起動していて `~/.claude` が実ディレクトリになっている場合は、丸ごと `~/.claude.bak.<日時>` に退避される。
+ログイン情報や履歴は git 管理外なので、必要なもの（`.credentials.json`、`projects/`、`settings.local.json` など）を `~/.config/claude/` に戻す。
+
 ### 4. 手元だけの設定
 
 次のファイルは git 管理外。必要に応じて手で作る。
@@ -56,6 +61,12 @@ git clone https://github.com/tkwsa/dotfiles.git ~/.config
 | `zsh/.env.local` | トークンなど環境固有の値（`.zshenv` から読み込む） |
 | `claude/settings.local.json` | Claude Code のマシン固有の設定 |
 | `pnpm/auth.ini` | pnpm の認証情報 |
+
+`git/hooks` のグローバル hooks（worktree 作成時に `.env` をコピーするなど）を使う場合は、次も設定する。
+
+```sh
+git config --global core.hooksPath ~/.config/git/hooks
+```
 
 ## Windows + WSL
 

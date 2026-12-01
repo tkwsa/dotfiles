@@ -19,7 +19,6 @@ zsh-abbr
 
 zsh/.zsh_history
 zsh/.zcompdump*
-zsh/.env.local
 
 colima
 ghc

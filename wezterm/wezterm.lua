@@ -16,8 +16,14 @@ config.keys = require("keybinds").keys
 config.key_tables = require("keybinds").key_tables
 config.leader = { key = ",", mods = "CTRL", timeout_milliseconds = 2000 }
 
+local is_windows = wezterm.target_triple:find("windows") ~= nil
+
+-- 日本語入力（IME）を有効化
+config.use_ime = true
+
 -- キーボードプロトコルの最新化
-config.enable_kitty_keyboard = true
+-- Windows では kitty keyboard protocol が IME の確定入力と干渉することがあるため無効化
+config.enable_kitty_keyboard = not is_windows
 
 -- colors
 config.color_scheme = "nord"
@@ -53,7 +59,24 @@ config.cursor_blink_ease_out = "Constant"
 config.scrollback_lines = 10000
 
 -- tmux自動起動（新規ウィンドウごとに新しいセッションを作成）
-config.default_prog = { "/opt/homebrew/bin/tmux", "new-session" }
+-- -u: ロケール未設定でも UTF-8 扱いにする（日本語が _ で表示されるのを防ぐ）
+local tmux_cmd = { "tmux", "-u", "new-session" }
+if is_windows then
+  -- Windows: WSL ドメインで tmux を起動
+  -- WSL ドメインでは config.default_prog は使われないため、各ドメインの default_prog に指定する
+  local wsl_domains = wezterm.default_wsl_domains()
+  for _, domain in ipairs(wsl_domains) do
+    domain.default_prog = tmux_cmd
+    domain.default_cwd = "~"
+  end
+  config.wsl_domains = wsl_domains
+  config.default_domain = "WSL:Ubuntu-24.04"
+elseif wezterm.target_triple:find("darwin") then
+  tmux_cmd[1] = "/opt/homebrew/bin/tmux"
+  config.default_prog = tmux_cmd
+else
+  config.default_prog = tmux_cmd
+end
 
 -- status
 config.status_update_interval = 1000

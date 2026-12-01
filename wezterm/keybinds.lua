@@ -1,8 +1,13 @@
 local wezterm = require 'wezterm'
 local act = wezterm.action
 
-return {
-  keys = {
+-- Windows 判定（WezTerm を Windows ネイティブで動かしている場合）
+local is_windows = wezterm.target_triple:find("windows") ~= nil
+
+-- HideApplication は macOS 専用なので、Windows ではウィンドウ最小化（Hide）を使う
+local hide_app = is_windows and act.Hide or act.HideApplication
+
+local keys = {
     { key = 'Tab', mods = 'CTRL', action = act.ActivateTabRelative(1) },
     { key = 'Tab', mods = 'SHIFT|CTRL', action = act.ActivateTabRelative(-1) },
     { key = 'Enter', mods = 'ALT', action = act.ToggleFullScreen },
@@ -67,8 +72,8 @@ return {
     { key = 'C', mods = 'SHIFT|CTRL', action = act.CopyTo 'Clipboard' },
     { key = 'F', mods = 'CTRL', action = act.Search 'CurrentSelectionOrEmptyString' },
     { key = 'F', mods = 'SHIFT|CTRL', action = act.Search 'CurrentSelectionOrEmptyString' },
-    { key = 'H', mods = 'CTRL', action = act.HideApplication },
-    { key = 'H', mods = 'SHIFT|CTRL', action = act.HideApplication },
+    { key = 'H', mods = 'CTRL', action = hide_app },
+    { key = 'H', mods = 'SHIFT|CTRL', action = hide_app },
     { key = 'K', mods = 'CTRL', action = act.ClearScrollback 'ScrollbackOnly' },
     { key = 'K', mods = 'SHIFT|CTRL', action = act.ClearScrollback 'ScrollbackOnly' },
     { key = 'L', mods = 'CTRL', action = act.ShowDebugOverlay },
@@ -106,8 +111,8 @@ return {
     { key = 'f', mods = 'CTRL', action = act.EmitEvent 'toggle-font-size' },
     { key = 'f', mods = 'SHIFT|CTRL', action = act.Search 'CurrentSelectionOrEmptyString' },
     { key = 'f', mods = 'SUPER', action = act.Search 'CurrentSelectionOrEmptyString' },
-    { key = 'h', mods = 'SHIFT|CTRL', action = act.HideApplication },
-    { key = 'h', mods = 'SUPER', action = act.HideApplication },
+    { key = 'h', mods = 'SHIFT|CTRL', action = hide_app },
+    { key = 'h', mods = 'SUPER', action = hide_app },
     { key = 'k', mods = 'SHIFT|CTRL', action = act.ClearScrollback 'ScrollbackOnly' },
     { key = 'k', mods = 'SUPER', action = act.ClearScrollback 'ScrollbackOnly' },
     { key = 'l', mods = 'SHIFT|CTRL', action = act.ShowDebugOverlay },
@@ -152,7 +157,25 @@ return {
     { key = 'J', mods = 'LEADER', action = act.SendString('\x14\x0a') },
     { key = 'Copy', mods = 'NONE', action = act.CopyTo 'Clipboard' },
     { key = 'Paste', mods = 'NONE', action = act.PasteFrom 'Clipboard' },
-  },
+}
+
+if is_windows then
+  -- Windows では Win キー（SUPER）の組み合わせを OS が奪う（Win+数字, Win+L, Win+V など）ため
+  -- SUPER 系は除外し、同等の SHIFT|CTRL 系バインドで操作する
+  local filtered = {}
+  for _, k in ipairs(keys) do
+    if not (k.mods and k.mods:find("SUPER")) then
+      table.insert(filtered, k)
+    end
+  end
+  keys = filtered
+
+  -- Windows 標準に合わせて F11 でフルスクリーン切り替え
+  table.insert(keys, { key = "F11", mods = "NONE", action = act.ToggleFullScreen })
+end
+
+return {
+  keys = keys,
 
   key_tables = {
     copy_mode = {

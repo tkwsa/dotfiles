@@ -19,6 +19,7 @@ zsh-abbr
 
 zsh/.zsh_history
 zsh/.zcompdump*
+zsh/.env.local
 
 colima
 ghc
@@ -55,6 +56,7 @@ claude/plugins/marketplaces/
 claude/plugins/repos/
 claude/plugins/known_marketplaces.json
 claude/plugins/blocklist.json
+claude/plugins/plugin-directory-cache-v2.json
 claude/backups/
 claude/mcp-needs-auth-cache.json
 claude/CLAUDE_JP.md

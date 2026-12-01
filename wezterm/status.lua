@@ -59,18 +59,33 @@ local function GetHostAndCwd(elems, pane)
     return
   end
 
-  local cwd_uri = uri:sub(8)
-  local slash = cwd_uri:find('/')
+  local host, cwd
 
-  if not slash then
+  if type(uri) == 'userdata' then
+    -- 20240127 以降の WezTerm は Url オブジェクトを返す
+    host = uri.host or ''
+    cwd = uri.file_path
+  else
+    -- 古い WezTerm は "file://host/path" 形式の文字列を返す
+    local cwd_uri = uri:sub(8)
+    local slash = cwd_uri:find('/')
+
+    if not slash then
+      return
+    end
+
+    host = cwd_uri:sub(1, slash - 1)
+    cwd = cwd_uri:sub(slash)
+  end
+
+  if not cwd then
     return
   end
 
-  local host = cwd_uri:sub(1, slash - 1)
   local dot = host:find('[.]')
 
   AddElement(elems, HEADER_HOST, dot and host:sub(1, dot - 1) or host)
-  AddElement(elems, HEADER_CWD, cwd_uri:sub(slash))
+  AddElement(elems, HEADER_CWD, cwd)
 end
 
 local function GetDate(elems)

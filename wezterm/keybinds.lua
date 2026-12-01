@@ -15,6 +15,8 @@ local keys = {
     { key = '!', mods = 'SHIFT|CTRL', action = act.ActivateTab(0) },
     -- tmuxの水平分割（上下に分ける）: Ctrl+t "
     { key = '\"', mods = 'LEADER', action = act.Multiple{ act.SendKey{ key = 't', mods = 'CTRL' }, act.SendKey{ key = '\"', mods = 'SHIFT' } } },
+    -- Windows では Shift+記号が SHIFT 修飾付きで届くため LEADER|SHIFT も定義する
+    { key = '\"', mods = 'LEADER|SHIFT', action = act.Multiple{ act.SendKey{ key = 't', mods = 'CTRL' }, act.SendKey{ key = '\"', mods = 'SHIFT' } } },
     { key = '\"', mods = 'SHIFT|ALT|CTRL', action = act.Multiple{ act.SendKey{ key = 't', mods = 'CTRL' }, act.SendKey{ key = '\"', mods = 'SHIFT' } } },
     { key = '#', mods = 'CTRL', action = act.ActivateTab(2) },
     { key = '#', mods = 'SHIFT|CTRL', action = act.ActivateTab(2) },
@@ -24,6 +26,8 @@ local keys = {
     { key = '%', mods = 'SHIFT|CTRL', action = act.ActivateTab(4) },
     -- tmuxの垂直分割（左右に分ける）: Ctrl+t %
     { key = '%', mods = 'LEADER', action = act.SendString('\x14%') },
+    -- Windows では Shift+記号が SHIFT 修飾付きで届くため LEADER|SHIFT も定義する
+    { key = '%', mods = 'LEADER|SHIFT', action = act.SendString('\x14%') },
     { key = '%', mods = 'SHIFT|ALT|CTRL', action = act.SendString('\x14%') },
     { key = '&', mods = 'CTRL', action = act.ActivateTab(6) },
     { key = '&', mods = 'SHIFT|CTRL', action = act.ActivateTab(6) },

@@ -114,11 +114,11 @@ lg() {
 # mise
 eval "$(mise activate zsh)"
 
-# fzf
-[ -f ~/.local/bin/.fzf.zsh ] && source ~/.local/bin/.fzf.zsh
+# fzf (key bindings and completion; installed by mise. Older fzf without --zsh loads nothing)
+command -v fzf >/dev/null && source <(fzf --zsh 2>/dev/null)
 
-# starship
-eval "$(starship init zsh)"
+# starship (installed by mise; skip if mise install has not run yet)
+command -v starship >/dev/null && eval "$(starship init zsh)"
 
 # tmux
 # if [ $SHLVL = 1 ]; then

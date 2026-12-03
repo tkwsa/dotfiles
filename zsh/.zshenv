@@ -7,6 +7,9 @@ export XDG_STATE_HOME=${HOME}/.local/state
 # path
 export PATH=${HOME}/.local/bin:$PATH
 export PATH="/usr/local/sbin:$PATH"
+# mise shims: lets non-interactive processes (tmux popups, git helpers) find
+# mise tools. Interactive shells put the real install paths first via `mise activate`
+export PATH="${XDG_DATA_HOME}/mise/shims:$PATH"
 
 # lang
 export LANGUAGE="en_US.UTF-8"

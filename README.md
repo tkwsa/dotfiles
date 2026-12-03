@@ -121,7 +121,7 @@ git config --global core.hooksPath ~/.config/git/hooks
 
 ### Neovim
 
-- Neovim >= 0.9.0 (installed by mise)
+- Neovim >= 0.12 (pinned in `mise/config.toml`)
 - C compiler (gcc / clang): treesitter
 - Node.js + yarn: markdown-preview.nvim
 - [GitHub Copilot](https://github.com/features/copilot) subscription (optional)

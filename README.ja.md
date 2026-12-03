@@ -121,7 +121,7 @@ git config --global core.hooksPath ~/.config/git/hooks
 
 ### Neovim
 
-- Neovim >= 0.9.0（mise で入る）
+- Neovim >= 0.12（`mise/config.toml` で固定）
 - C コンパイラ（gcc / clang）: treesitter
 - Node.js + yarn: markdown-preview.nvim
 - [GitHub Copilot](https://github.com/features/copilot) のサブスクリプション（任意）

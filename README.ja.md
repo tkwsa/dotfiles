@@ -88,7 +88,6 @@ git config --global core.hooksPath ~/.config/git/hooks
 | curl | `setup.sh` で antigen を取得 |
 | [mise](https://mise.jdx.dev/) | Node.js / Python / Neovim / lazygit などを入れる |
 | [starship](https://starship.rs/) | プロンプト |
-| [pyenv](https://github.com/pyenv/pyenv) | `.zshrc` で初期化する（`PYENV_ROOT` は `~/.config/.pyenv`） |
 | [tmux](https://github.com/tmux/tmux) | WezTerm から自動で起動する。macOS では `/opt/homebrew/bin/tmux` を使う |
 | [WezTerm](https://wezfurlong.org/wezterm/) | ターミナル |
 | [Nerd Font](https://www.nerdfonts.com/) | WezTerm / starship / Neovim のアイコン。メインは [Firge35Nerd Console](https://github.com/yuru7/Firge) |

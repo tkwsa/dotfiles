@@ -88,7 +88,6 @@ git config --global core.hooksPath ~/.config/git/hooks
 | curl | Downloads antigen in `setup.sh` |
 | [mise](https://mise.jdx.dev/) | Installs Node.js, Python, Neovim, lazygit, etc. |
 | [starship](https://starship.rs/) | Prompt |
-| [pyenv](https://github.com/pyenv/pyenv) | Initialized in `.zshrc` (`PYENV_ROOT` is `~/.config/.pyenv`) |
 | [tmux](https://github.com/tmux/tmux) | Started automatically by WezTerm. On macOS, `/opt/homebrew/bin/tmux` is used |
 | [WezTerm](https://wezfurlong.org/wezterm/) | Terminal |
 | [Nerd Font](https://www.nerdfonts.com/) | Icons in WezTerm, starship, and Neovim. The main font is [Firge35Nerd Console](https://github.com/yuru7/Firge) |

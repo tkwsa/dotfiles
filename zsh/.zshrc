@@ -60,11 +60,6 @@ antigen apply
 # To customize prompt, run `p10k configure` or edit ~/.config/zsh/.p10k.zsh.
 # [[ ! -f ~/.config/zsh/.p10k.zsh ]] || source ~/.config/zsh/.p10k.zsh
 
-# python
-export PYENV_ROOT="$HOME/.config/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
-
 # haskell (ghcup)
 [ -f "$HOME/.ghcup/env" ] && source "$HOME/.ghcup/env"
 

@@ -19,7 +19,7 @@
 ## パッケージマネージャ
 
 - pnpmのみを使用すること（npm, yarnは使用禁止）
-- `npx` は使用禁止。代わりに `pnpm exec` または `pnpm dlx` を使用すること
+- `npx` / `pnpx` / `npm exec` / `pnpm dlx` / `pnpm exec` は使用禁止。package.json の scripts 経由（`pnpm run <script>`）で実行すること
 
 ## タスク番号の扱い
 

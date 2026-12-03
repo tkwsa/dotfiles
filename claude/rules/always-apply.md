@@ -19,7 +19,8 @@
 ## パッケージマネージャ
 
 - pnpmのみを使用すること（npm, yarnは使用禁止）
-- `npx` / `pnpx` / `npm exec` / `pnpm dlx` / `pnpm exec` は使用禁止。package.json の scripts 経由（`pnpm run <script>`）で実行すること
+- `npx` / `pnpx` / `npm exec` / `pnpm dlx` / `pnpm exec` は使用禁止。package.json の scripts に定義されたものだけを `pnpm <script>` / `pnpm run <script>` で実行すること
+- scripts に該当が無い場合は実行せずユーザーに確認する（script の追加を提案する）。`pnpm <bin>` や `node_modules/.bin` の直接実行で回避しないこと
 
 ## タスク番号の扱い
 

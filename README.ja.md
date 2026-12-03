@@ -11,7 +11,7 @@
 | `claude/` | Claude Code（settings, hooks, agents, rules, skills）。`~/.claude` からリンク |
 | `git/` | Git のグローバル hooks・ignore（hooks は `core.hooksPath` の設定が必要。[手元だけの設定](#4-手元だけの設定)を参照） |
 | `homebrew/` | Homebrew の信頼する tap |
-| `mise/` | mise（ランタイムのバージョン管理）で入れるツール |
+| `mise/` | mise で入れるランタイムと CLI ツール |
 | `nvim/` | Neovim（lazy.nvim） |
 | `tmux/` | tmux |
 | `wezterm/` | WezTerm |
@@ -86,22 +86,34 @@ git config --global core.hooksPath ~/.config/git/hooks
 | zsh | シェル |
 | Git | |
 | curl | `setup.sh` で antigen を取得 |
-| [mise](https://mise.jdx.dev/) | Node.js / Python / Neovim / lazygit などを入れる |
-| [starship](https://starship.rs/) | プロンプト |
+| [mise](https://mise.jdx.dev/) | [mise で入るもの](#mise-で入るもの)を入れる |
 | [tmux](https://github.com/tmux/tmux) | WezTerm から自動で起動する。macOS では `/opt/homebrew/bin/tmux` を使う |
 | [WezTerm](https://wezfurlong.org/wezterm/) | ターミナル |
 | [Nerd Font](https://www.nerdfonts.com/) | WezTerm / starship / Neovim のアイコン。メインは [Firge35Nerd Console](https://github.com/yuru7/Firge) |
 | [Roboto](https://fonts.google.com/specimen/Roboto) | WezTerm のウィンドウフレーム |
+
+### mise で入るもの
+
+`setup.sh` が実行する `mise install` で `mise/config.toml` から入る。apt や brew で二重に入れない。
+
+| ツール | 用途 |
+|---|---|
+| Node.js / Python / Terraform | ランタイム |
+| Neovim / tree-sitter | エディタ |
+| [starship](https://starship.rs/) | プロンプト |
+| [lazygit](https://github.com/jesseduffield/lazygit) | Git の TUI（`lg`、tmux のポップアップ） |
+| [fzf](https://github.com/junegunn/fzf) | ファジーファインダー。シェル連携は `fzf --zsh` で読み込む |
+| [ripgrep](https://github.com/BurntSushi/ripgrep) | fzf のデフォルトコマンド、telescope |
+| [fd](https://github.com/sharkdp/fd) | telescope |
+| [gh](https://cli.github.com/) | gh.nvim、Claude Code のスキル |
+| [jq](https://jqlang.org/) | Claude Code の hooks（無いとレビューゲートが `git push` を止める） |
+| [shellcheck](https://www.shellcheck.net/) / [actionlint](https://github.com/rhysd/actionlint) | Claude Code のレビュー前チェック |
 
 ### 任意
 
 | ツール | 用途 |
 |---|---|
 | [Homebrew](https://brew.sh/) | macOS のパッケージ管理。Linux では `/home/linuxbrew` にあれば読み込む |
-| [fzf](https://github.com/junegunn/fzf) | `~/.local/bin/.fzf.zsh` に置くと読み込む |
-| [ripgrep](https://github.com/BurntSushi/ripgrep) | fzf のデフォルトコマンド、telescope |
-| [fd](https://github.com/sharkdp/fd) | telescope |
-| [gh](https://cli.github.com/) | gh.nvim、Claude Code のスキル |
 | [ghcup](https://www.haskell.org/ghcup/) | Haskell |
 | libpq | `psql` など（macOS: `brew install libpq`） |
 | [Google Cloud SDK](https://cloud.google.com/sdk) | `~/.local/bin/google-cloud-sdk` に置くと読み込む |

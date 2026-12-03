@@ -11,7 +11,7 @@ My development environment config, managed as `~/.config`. The same config is us
 | `claude/` | Claude Code (settings, hooks, agents, rules, skills). Linked from `~/.claude` |
 | `git/` | Global Git hooks and ignore (hooks need `core.hooksPath`; see [Local-only settings](#4-local-only-settings)) |
 | `homebrew/` | Trusted Homebrew taps |
-| `mise/` | Tools installed with mise (runtime version manager) |
+| `mise/` | Runtimes and CLI tools installed with mise |
 | `nvim/` | Neovim (lazy.nvim) |
 | `tmux/` | tmux |
 | `wezterm/` | WezTerm |
@@ -86,22 +86,34 @@ git config --global core.hooksPath ~/.config/git/hooks
 | zsh | Shell |
 | Git | |
 | curl | Downloads antigen in `setup.sh` |
-| [mise](https://mise.jdx.dev/) | Installs Node.js, Python, Neovim, lazygit, etc. |
-| [starship](https://starship.rs/) | Prompt |
+| [mise](https://mise.jdx.dev/) | Installs the tools in [Installed by mise](#installed-by-mise) |
 | [tmux](https://github.com/tmux/tmux) | Started automatically by WezTerm. On macOS, `/opt/homebrew/bin/tmux` is used |
 | [WezTerm](https://wezfurlong.org/wezterm/) | Terminal |
 | [Nerd Font](https://www.nerdfonts.com/) | Icons in WezTerm, starship, and Neovim. The main font is [Firge35Nerd Console](https://github.com/yuru7/Firge) |
 | [Roboto](https://fonts.google.com/specimen/Roboto) | WezTerm window frame |
+
+### Installed by mise
+
+`mise install` (run by `setup.sh`) installs these from `mise/config.toml`. Do not install them with apt or brew as well.
+
+| Tool | Purpose |
+|---|---|
+| Node.js, Python, Terraform | Runtimes |
+| Neovim, tree-sitter | Editor |
+| [starship](https://starship.rs/) | Prompt |
+| [lazygit](https://github.com/jesseduffield/lazygit) | Git TUI (`lg`, tmux popup) |
+| [fzf](https://github.com/junegunn/fzf) | Fuzzy finder. Shell integration is loaded with `fzf --zsh` |
+| [ripgrep](https://github.com/BurntSushi/ripgrep) | Default command for fzf, telescope |
+| [fd](https://github.com/sharkdp/fd) | telescope |
+| [gh](https://cli.github.com/) | gh.nvim, Claude Code skills |
+| [jq](https://jqlang.org/) | Claude Code hooks (the review gate blocks `git push` without it) |
+| [shellcheck](https://www.shellcheck.net/), [actionlint](https://github.com/rhysd/actionlint) | Claude Code review preflight |
 
 ### Optional
 
 | Tool | Purpose |
 |---|---|
 | [Homebrew](https://brew.sh/) | Package manager on macOS. On Linux, loaded if present under `/home/linuxbrew` |
-| [fzf](https://github.com/junegunn/fzf) | Loaded if placed at `~/.local/bin/.fzf.zsh` |
-| [ripgrep](https://github.com/BurntSushi/ripgrep) | Default command for fzf, telescope |
-| [fd](https://github.com/sharkdp/fd) | telescope |
-| [gh](https://cli.github.com/) | gh.nvim, Claude Code skills |
 | [ghcup](https://www.haskell.org/ghcup/) | Haskell |
 | libpq | `psql`, etc. (macOS: `brew install libpq`) |
 | [Google Cloud SDK](https://cloud.google.com/sdk) | Loaded if placed at `~/.local/bin/google-cloud-sdk` |

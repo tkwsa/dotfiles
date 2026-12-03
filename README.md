@@ -1,5 +1,14 @@
 # dotfiles
 
+[![Last commit](https://img.shields.io/github/last-commit/tkwsa/dotfiles)](https://github.com/tkwsa/dotfiles/commits/main)
+![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
+![WSL](https://img.shields.io/badge/WSL-0078D4)
+[![Zsh](https://img.shields.io/badge/Zsh-F15A24?logo=zsh&logoColor=white)](zsh/)
+[![Neovim](https://img.shields.io/badge/Neovim-57A143?logo=neovim&logoColor=white)](nvim/)
+[![tmux](https://img.shields.io/badge/tmux-1BB91F?logo=tmux&logoColor=white)](tmux/)
+[![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE)](wezterm/)
+[![tkwsa.dev](https://img.shields.io/website?url=https%3A%2F%2Ftkwsa.dev&label=tkwsa.dev)](https://tkwsa.dev)
+
 English | [日本語](README.ja.md)
 
 My development environment config, managed as `~/.config`. The same config is used on macOS and on Windows (WezTerm + WSL).

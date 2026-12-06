@@ -16,10 +16,11 @@ local function isFormatter(client)
 end
 
 -- フォーマット用の関数
-local function lsp_formatting(bufnr)
+local function lsp_formatting(bufnr, range)
   vim.lsp.buf.format({
     filter = isFormatter,
     bufnr = bufnr,
+    range = range,
     timeout_ms = 5000, -- タイムアウトを5秒に設定
   })
 end
@@ -48,9 +49,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
         end
       end,
     })
-    vim.api.nvim_buf_create_user_command(bufnr, "Format", function()
-      lsp_formatting(bufnr)
-    end, { desc = "Format current buffer" })
+    vim.api.nvim_buf_create_user_command(bufnr, "Format", function(opts)
+      local range = nil
+      if opts.range > 0 then
+        local last = vim.api.nvim_buf_get_lines(bufnr, opts.line2 - 1, opts.line2, false)[1] or ""
+        range = { start = { opts.line1, 0 }, ["end"] = { opts.line2, #last } }
+      end
+      lsp_formatting(bufnr, range)
+    end, { desc = "Format current buffer (or range)", range = true })
   end,
 })
 

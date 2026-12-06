@@ -201,18 +201,8 @@ local mappings = {
   },
   {
     "<leader>gGr",
-    "<cmd>GHReviewPR<cr>",
-    desc = "Review PR",
-  },
-  {
-    "<leader>gGf",
-    "<cmd>GHPRFiles<cr>",
-    desc = "PR Files",
-  },
-  {
-    "<leader>gGc",
-    "<cmd>GHPRComments<cr>",
-    desc = "PR Comments",
+    "<cmd>GHStartReview<cr>",
+    desc = "Start Review",
   },
   {
     "<leader>gGi",
@@ -224,9 +214,7 @@ local mappings = {
   { "<leader>l", group = "+lsp" },
   {
     "<leader>lf",
-    function()
-      vim.lsp.buf.format({ async = true })
-    end,
+    "<cmd>Format<cr>",
     desc = "Format",
   },
   {
@@ -386,22 +374,22 @@ local mappings = {
   { "<leader>lm", group = "+manage" },
   {
     "<leader>lmi",
-    "<cmd>LspInfo<cr>",
+    "<cmd>checkhealth vim.lsp<cr>",
     desc = "LSP Info",
   },
   {
     "<leader>lmr",
-    "<cmd>LspRestart<cr>",
+    "<cmd>lsp restart<cr>",
     desc = "Restart LSP",
   },
   {
     "<leader>lms",
-    "<cmd>LspStart<cr>",
+    "<cmd>doautocmd nvim.lsp.enable FileType<cr>",
     desc = "Start LSP",
   },
   {
     "<leader>lmS",
-    "<cmd>LspStop<cr>",
+    "<cmd>lsp stop<cr>",
     desc = "Stop LSP",
   },
   {
@@ -448,9 +436,7 @@ local mappings = {
   },
   {
     "<leader>cf",
-    function()
-      vim.lsp.buf.format()
-    end,
+    "<cmd>Format<cr>",
     desc = "Format",
   },
   {
@@ -547,7 +533,7 @@ local mappings = {
   {
     "<leader>xx",
     function()
-      require("trouble").toggle()
+      require("trouble").toggle({ mode = "diagnostics" })
     end,
     desc = "Toggle Trouble",
   },
@@ -596,7 +582,6 @@ local mappings = {
     expr = true,
   },
   { "<leader>n", "<cmd>Navbuddy<cr>", desc = "Navigation" },
-
 }
 
 -- ビジュアルモード用のマッピング
@@ -612,11 +597,8 @@ local visual_mappings = {
   {
     mode = "v",
     "<leader>cf",
-    function()
-      vim.lsp.buf.format({
-        range = { start = vim.api.nvim_buf_get_mark(0, "<"), ["end"] = vim.api.nvim_buf_get_mark(0, ">") },
-      })
-    end,
+    ":Format<CR>",
+    silent = true,
     desc = "Format Selection",
   },
   {

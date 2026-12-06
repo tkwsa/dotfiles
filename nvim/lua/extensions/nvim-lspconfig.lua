@@ -46,25 +46,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- バッファローカルなキーマップ設定（主なものはwhich-keyで定義済み）
     -- ビジュアルモード範囲選択フォーマットは便利なのでローカルに追加
     if client and client:supports_method("textDocument/formatting", bufnr) then
-      vim.keymap.set("v", "<M-f>", function()
-        local start_row, start_col = table.unpack(vim.api.nvim_buf_get_mark(0, "<"))
-        local end_row, end_col = table.unpack(vim.api.nvim_buf_get_mark(0, ">"))
-        vim.lsp.buf.format({
-          async = true,
-          range = {
-            start = { line = start_row - 1, character = start_col },
-            ["end"] = { line = end_row - 1, character = end_col },
-          },
-        })
-      end, { buffer = bufnr, desc = "Format Selection" })
+      vim.keymap.set("v", "<M-f>", ":Format<CR>", { buffer = bufnr, desc = "Format Selection" })
     end
-
-    -- 便利なインライン診断表示トグル機能を追加
-    vim.keymap.set("n", "<leader>lt", function()
-      local new_value = not vim.diagnostic.config().virtual_text
-      vim.diagnostic.config({ virtual_text = new_value })
-      print("Inline diagnostics " .. (new_value and "enabled" or "disabled"))
-    end, { buffer = bufnr, desc = "Toggle Inline Diagnostics" })
 
     -- カーソル下のシンボル情報をドキュメントに表示
     local has_document_symbol = client

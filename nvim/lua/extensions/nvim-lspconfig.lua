@@ -46,7 +46,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- バッファローカルなキーマップ設定（主なものはwhich-keyで定義済み）
     -- ビジュアルモード範囲選択フォーマットは便利なのでローカルに追加
     if client and client:supports_method("textDocument/formatting", bufnr) then
-      vim.keymap.set("v", "<M-f>", ":Format<CR>", { buffer = bufnr, desc = "Format Selection" })
+      vim.keymap.set("v", "<M-f>", ":Format<CR>", { buffer = bufnr, silent = true, desc = "Format Selection" })
     end
 
     -- カーソル下のシンボル情報をドキュメントに表示

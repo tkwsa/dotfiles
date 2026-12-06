@@ -53,7 +53,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
       local range = nil
       if opts.range > 0 then
         local last = vim.api.nvim_buf_get_lines(bufnr, opts.line2 - 1, opts.line2, false)[1] or ""
-        range = { start = { opts.line1, 0 }, ["end"] = { opts.line2, #last } }
+        -- vim.lsp.buf.format は end の列に +1 するため、V モードの選択と同じく行長 - 1 を渡す
+        range = { start = { opts.line1, 0 }, ["end"] = { opts.line2, #last - 1 } }
       end
       lsp_formatting(bufnr, range)
     end, { desc = "Format current buffer (or range)", range = true })

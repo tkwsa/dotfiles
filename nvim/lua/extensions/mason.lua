@@ -127,7 +127,7 @@ vim.lsp.config("eslint", {
       return
     end
     eslint_default_on_attach(client, bufnr)
-    -- :LspRestart で再アタッチしても autocmd が重複しないよう、バッファ単位のグループで作り直す
+    -- :lsp restart で再アタッチしても autocmd が重複しないよう、バッファ単位のグループで作り直す
     vim.api.nvim_create_autocmd("BufWritePre", {
       group = vim.api.nvim_create_augroup("EslintFixAll_" .. bufnr, { clear = true }),
       buffer = bufnr,

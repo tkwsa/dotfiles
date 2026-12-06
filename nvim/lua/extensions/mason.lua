@@ -135,7 +135,7 @@ vim.lsp.config("eslint", {
     })
   end,
   settings = {
-    format = true, -- 保存時にフォーマット
+    format = true, -- 保存時は LspEslintFixAll で fix する（フォーマットは none-ls.lua の許可リスト外）
   },
 })
 
@@ -168,7 +168,7 @@ require("mason-lspconfig").setup({
     "ltex_plus", -- テキスト校正
   },
 
-  -- stylua はフォーマッタとして mason-null-ls 経由で使うため、LSP としては自動起動しない
+  -- stylua はフォーマッタとして none-ls（none-ls.lua の sources）経由で使うため、LSP としては自動起動しない
   -- ltex は ltex_plus に移行したため、旧パッケージが残っていても起動しない
   -- tailwindcss は Tailwind CSS v4 環境でハングするため起動しない（v4 対応版が出たら外す）
   automatic_enable = {
@@ -176,11 +176,13 @@ require("mason-lspconfig").setup({
   },
 })
 
+-- none-ls のソースは none-ls.lua の sources に明示的に書く（mason-null-ls はインストールだけ担当）
+-- handlers を書くと mason で入れたツールが none-ls に自動登録され、sources と二重になるため書かない
 require("mason-null-ls").setup({
   ensure_installed = {
     "prettier", -- 各種フォーマット
+    "stylua", -- Lua フォーマット
     "gitsigns", -- Gitの統合機能
   },
   automatic_installation = true,
-  handlers = {},
 })

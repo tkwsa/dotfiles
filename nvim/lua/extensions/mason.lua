@@ -139,6 +139,42 @@ vim.lsp.config("eslint", {
   },
 })
 
+-- Biome
+-- 保存時に source.fixAll.biome を当てる（安全な修正のみ。import の並び替えも含まれる）
+-- biome は edit を付けずに code action を返すため、codeAction/resolve で edit を取ってから適用する
+local function biomeFixAll(client, bufnr)
+  local params = {
+    textDocument = vim.lsp.util.make_text_document_params(bufnr),
+    range = {
+      start = { line = 0, character = 0 },
+      ["end"] = { line = vim.api.nvim_buf_line_count(bufnr), character = 0 },
+    },
+    context = { only = { "source.fixAll.biome" }, diagnostics = {} },
+  }
+  local res = client:request_sync("textDocument/codeAction", params, 3000, bufnr)
+  for _, action in ipairs(res and res.result or {}) do
+    if not action.edit and client:supports_method("codeAction/resolve", bufnr) then
+      local resolved = client:request_sync("codeAction/resolve", action, 3000, bufnr)
+      action = resolved and resolved.result or action
+    end
+    if action.edit then
+      vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
+    end
+  end
+end
+vim.lsp.config("biome", {
+  on_attach = function(client, bufnr)
+    -- :lsp restart で再アタッチしても autocmd が重複しないよう、バッファ単位のグループで作り直す
+    vim.api.nvim_create_autocmd("BufWritePre", {
+      group = vim.api.nvim_create_augroup("BiomeFixAll_" .. bufnr, { clear = true }),
+      buffer = bufnr,
+      callback = function()
+        biomeFixAll(client, bufnr)
+      end,
+    })
+  end,
+})
+
 -- 日本語校正LSP（ltex-ls の後継 LTeX+）
 vim.lsp.config("ltex_plus", {
   settings = {

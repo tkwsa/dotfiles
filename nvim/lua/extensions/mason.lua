@@ -48,6 +48,37 @@ vim.lsp.config("lua_ls", {
 })
 
 -- TypeScript Language Server
+-- lspconfig の ts_ls / tsc の root_markers と同じもの（lsp/ts_ls.lua, lsp/tsc.lua）
+local TS_ROOT_MARKERS = {
+  {
+    "pnpm-lock.yaml",
+    "package-lock.json",
+    "yarn.lock",
+    "bun.lock",
+    "bun.lockb",
+  },
+  ".git",
+}
+
+-- root（lockfile のある場所）の node_modules/typescript だけを見る。
+-- モノレポでサブパッケージだけ TS 7 のような構成は判定できない
+local function isTs7Project(root)
+  local pkg = vim.fs.joinpath(root, "node_modules/typescript/package.json")
+  local ok, data = pcall(function()
+    return vim.json.decode(table.concat(vim.fn.readfile(pkg), "\n"))
+  end)
+  local version = ok and type(data) == "table" and vim.version.parse(tostring(data.version))
+  return version and version.major >= 7 or false
+end
+-- TS のバージョンで ts_ls / tsc を振り分ける（同じプロジェクトで両方起動して補完が重複しないように）
+local function gateByTsVersion(defaultRootDir, wantTs7)
+  return function(bufnr, on_dir)
+    local root = vim.fs.root(bufnr, TS_ROOT_MARKERS)
+    if (root ~= nil and isTs7Project(root)) == wantTs7 then
+      defaultRootDir(bufnr, on_dir)
+    end
+  end
+end
 local ts_inlay_hints = {
   includeInlayParameterNameHints = "all",
   includeInlayParameterNameHintsWhenArgumentMatchesName = false,
@@ -58,6 +89,7 @@ local ts_inlay_hints = {
   includeInlayEnumMemberValueHints = true,
 }
 vim.lsp.config("ts_ls", {
+  root_dir = gateByTsVersion(vim.lsp.config.ts_ls.root_dir, false),
   settings = {
     typescript = { inlayHints = ts_inlay_hints },
     javascript = { inlayHints = ts_inlay_hints },
@@ -65,6 +97,15 @@ vim.lsp.config("ts_ls", {
       completeFunctionCalls = true,
     },
   },
+})
+-- TS 7 は tsserver.js を同梱しないため、TS 7+ のプロジェクトは ts_ls ではなく tsc --lsp を使う
+-- バイナリは lspconfig の tsc がプロジェクトの node_modules/.bin/tsc を優先し、無ければ PATH（mason）の tsc を使う
+-- lspconfig の tsc は root_dir で選んだバイナリを lsp/tsc.lua 内のキャッシュ経由で cmd に渡す。
+-- vim.lsp.config.tsc は読むたびに lsp/tsc.lua を読み直すので、1 回だけ読んで root_dir と cmd を同じものから使う
+local tsc_default = vim.lsp.config.tsc
+vim.lsp.config("tsc", {
+  root_dir = gateByTsVersion(tsc_default.root_dir, true),
+  cmd = tsc_default.cmd,
 })
 
 -- スタイリング
@@ -112,7 +153,9 @@ vim.lsp.config("ltex_plus", {
 -- インストール済みのサーバーは mason-lspconfig が vim.lsp.enable() で自動起動する
 require("mason-lspconfig").setup({
   ensure_installed = {
-    "ts_ls", -- TypeScript
+    "tsc", -- TypeScript 7+ (tsc --lsp)
+    "biome", -- Biome
+    "ts_ls", -- TypeScript 7 未満
     "eslint", -- ESLint
     "html", -- HTML
     "cssls", -- CSS

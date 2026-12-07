@@ -30,7 +30,10 @@ config.color_scheme = "nord"
 config.window_background_opacity = 0.93
 
 -- font
-config.font = wezterm.font("Firge35Nerd Console")
+config.font = wezterm.font_with_fallback({
+  "Firge35Nerd Console",
+  "Symbols Nerd Font Mono",
+})
 config.font_size = 13.0
 config.line_height = 1.0
 config.window_frame = {

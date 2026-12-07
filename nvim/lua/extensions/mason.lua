@@ -202,6 +202,8 @@ require("mason-lspconfig").setup({
     "bashls", -- Bash
     "marksman", -- Markdown
     "ltex_plus", -- テキスト校正
+    -- astro-ls は tsdk をプロジェクトの node_modules/typescript から取るため、TS 7 のプロジェクトや未インストールでは起動しない
+    "astro", -- Astro
   },
 
   -- stylua はフォーマッタとして none-ls（none-ls.lua の sources）経由で使うため、LSP としては自動起動しない

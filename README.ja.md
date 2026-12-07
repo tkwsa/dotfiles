@@ -98,7 +98,7 @@ git config --global core.hooksPath ~/.config/git/hooks
 | [mise](https://mise.jdx.dev/) | [mise で入るもの](#mise-で入るもの)を入れる |
 | [tmux](https://github.com/tmux/tmux) | WezTerm から自動で起動する。macOS では `/opt/homebrew/bin/tmux` を使う |
 | [WezTerm](https://wezfurlong.org/wezterm/) | ターミナル |
-| [Nerd Font](https://www.nerdfonts.com/) | WezTerm / starship / Neovim のアイコン。メインは [Firge35Nerd Console](https://github.com/yuru7/Firge) |
+| [Nerd Font](https://www.nerdfonts.com/) | WezTerm / starship / Neovim のアイコン。メインは [Firge35Nerd Console](https://github.com/yuru7/Firge)。Firge に無い新しいアイコン用に Symbols Nerd Font Mono（`NerdFontsSymbolsOnly`）もフォールバックとして入れる |
 | [Roboto](https://fonts.google.com/specimen/Roboto) | WezTerm のウィンドウフレーム |
 
 ### mise で入るもの

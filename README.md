@@ -98,7 +98,7 @@ git config --global core.hooksPath ~/.config/git/hooks
 | [mise](https://mise.jdx.dev/) | Installs the tools in [Installed by mise](#installed-by-mise) |
 | [tmux](https://github.com/tmux/tmux) | Started automatically by WezTerm. On macOS, `/opt/homebrew/bin/tmux` is used |
 | [WezTerm](https://wezfurlong.org/wezterm/) | Terminal |
-| [Nerd Font](https://www.nerdfonts.com/) | Icons in WezTerm, starship, and Neovim. The main font is [Firge35Nerd Console](https://github.com/yuru7/Firge) |
+| [Nerd Font](https://www.nerdfonts.com/) | Icons in WezTerm, starship, and Neovim. The main font is [Firge35Nerd Console](https://github.com/yuru7/Firge). Also install Symbols Nerd Font Mono (`NerdFontsSymbolsOnly`) as a fallback for newer icons Firge lacks |
 | [Roboto](https://fonts.google.com/specimen/Roboto) | WezTerm window frame |
 
 ### Installed by mise

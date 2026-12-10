@@ -1,20 +1,15 @@
-local colors = require("onenord.colors").load()
-
+-- 色は colorscheme のハイライトグループ名で指定する(Error/Warn/Info/Hint はプラグイン既定の Diagnostic 系を使う)
 require("scrollbar").setup({
   marks = {
-    Search = { highlight = { fg = colors.orange } },
-    Error = { highlight = { fg = colors.error } },
-    Warn = { highlight = { fg = colors.warn } },
-    Info = { highlight = { fg = colors.info } },
-    Hint = { highlight = { fg = colors.hint } },
-    Misc = { highlight = { fg = colors.purple } },
+    Search = { highlight = "CursorLineNr" },
+    Misc = { highlight = "Type" },
   },
   providers = {
     gitsigns = true,
   },
   scrollbar = {
     thumb = {
-      highlight = { bg = colors.highlight },
+      highlight = "Visual",
     },
   },
 })

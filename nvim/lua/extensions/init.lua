@@ -36,11 +36,11 @@ local plugins = {
 
   -- UI系
   {
-    "rmehri01/onenord.nvim",
+    "tkwsa/wanoiro",
     lazy = false,
     priority = 1000,
     config = function()
-      require("extensions.onenord")
+      require("extensions.wanoiro")
     end,
   },
   {
@@ -51,7 +51,7 @@ local plugins = {
     end,
     dependencies = {
       "nvim-tree/nvim-web-devicons",
-      "rmehri01/onenord.nvim",
+      "tkwsa/wanoiro",
       "lewis6991/gitsigns.nvim",
       "SmiteshP/nvim-navic",
     },

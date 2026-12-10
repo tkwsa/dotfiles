@@ -1,20 +1,20 @@
 format = """
 $directory\
-[](fg:light_blue bg:dark_blue)\
+[](fg:accent bg:selection)\
 $git_branch\
 $git_status\
-[](fg:dark_blue)\
+[](fg:selection)\
 $fill\
-[](fg:darker_blue)\
+[](fg:surface)\
 $nodejs\
 $rust\
 $golang\
 $php\
-[](fg:darkest_blue bg:darker_blue)\
+[](fg:background bg:surface)\
 $time\
-[](fg:light_blue bg:darkest_blue)\
+[](fg:accent bg:background)\
 $os\
-[](fg:light_blue)\
+[](fg:accent)\
 \n$character"""
 
 add_newline = false
@@ -22,23 +22,121 @@ scan_timeout = 30
 command_timeout = 500
 
 # カラーパレット定義
-palette = "nord"
+# https://github.com/tkwsa/wanoiro の extras/starship/wanoiro.toml をそのまま取り込み
+# (取り込み元: tkwsa/wanoiro@cc9986a) 5テーマ分を残しているので、palette の1行で切り替えられる
+palette = "wanoiro-sumi"
 
-[palettes.nord]
-dark_bg = "#2E3440"
-light_blue = "#88C0D0"
-blue = "#769ff0"
-dark_blue = "#394260"
-darker_blue = "#212736"
-darkest_blue = "#1d2230"
-light_gray = "#a0a9cb"
+[palettes.wanoiro-sumi]
+background = "#0d0015"
+surface = "#17184b"
+selection = "#223a70"
+border = "#595857"
+foreground = "#fbfaf5"
+muted = "#949495"
+comment = "#888e7e"
+accent = "#eb6101"
+secondary = "#bce2e8"
+on_accent = "#fbfaf5"
+error = "#d7003a"
+warning = "#c39143"
+success = "#c5c56a"
+info = "#bce2e8"
+keyword = "#eb6101"
+string = "#c5c56a"
+function = "#bce2e8"
+number = "#c39143"
+type = "#bbbcde"
+
+[palettes.wanoiro-kasumi]
+background = "#fbfaf5"
+surface = "#fef4f4"
+selection = "#bce2e8"
+border = "#bbbcde"
+foreground = "#595857"
+muted = "#949495"
+comment = "#949495"
+accent = "#165e83"
+secondary = "#f09199"
+on_accent = "#fbfaf5"
+error = "#b7282e"
+warning = "#c39143"
+success = "#928c36"
+info = "#165e83"
+keyword = "#824880"
+string = "#928c36"
+function = "#165e83"
+number = "#96514d"
+type = "#223a70"
+
+[palettes.wanoiro-homura]
+background = "#281a14"
+surface = "#0d0015"
+selection = "#96514d"
+border = "#595857"
+foreground = "#fff1cf"
+muted = "#949495"
+comment = "#949495"
+accent = "#eb6101"
+secondary = "#f8b500"
+on_accent = "#fff1cf"
+error = "#d7003a"
+warning = "#ee7800"
+success = "#c5c56a"
+info = "#bce2e8"
+keyword = "#eb6101"
+string = "#c38743"
+function = "#f8b500"
+number = "#ee7800"
+type = "#c39143"
+
+[palettes.wanoiro-minori]
+background = "#fbfaf5"
+surface = "#fff1cf"
+selection = "#c5c56a"
+border = "#c38743"
+foreground = "#281a14"
+muted = "#595857"
+comment = "#888e7e"
+accent = "#96514d"
+secondary = "#00552e"
+on_accent = "#fff1cf"
+error = "#b7282e"
+warning = "#c38743"
+success = "#928c36"
+info = "#165e83"
+keyword = "#96514d"
+string = "#928c36"
+function = "#00552e"
+number = "#c39143"
+type = "#165e83"
+
+[palettes.wanoiro-komorebi]
+background = "#00552e"
+surface = "#0d0015"
+selection = "#928c36"
+border = "#928c36"
+foreground = "#fbfaf5"
+muted = "#888e7e"
+comment = "#888e7e"
+accent = "#c5c56a"
+secondary = "#00a3af"
+on_accent = "#00552e"
+error = "#f4b3c2"
+warning = "#f8b500"
+success = "#c3d825"
+info = "#bce2e8"
+keyword = "#00a3af"
+string = "#c5c56a"
+function = "#f8b500"
+number = "#f4b3c2"
+type = "#bbbcde"
 
 [fill]
 symbol = ' '
 
 [os]
 format = "[$symbol]($style)"
-style = "fg:dark_bg bg:light_blue bold"
+style = "fg:on_accent bg:accent bold"
 disabled = false
 
 [os.symbols]
@@ -47,7 +145,7 @@ Ubuntu = "  " # nf-linux-ubuntu
 Debian = "  " # nf-linux-debian
 
 [directory]
-style = "fg:dark_bg bg:light_blue bold"
+style = "fg:on_accent bg:accent bold"
 format = "[ $path ]($style)"
 truncation_length = 10
 truncate_to_repo = false
@@ -67,39 +165,39 @@ disabled = true
 
 [git_branch]
 symbol = ""
-style = "bg:dark_blue"
-format = '[[ $symbol $branch ](fg:blue bg:dark_blue)]($style)'
+style = "bg:selection"
+format = '[[ $symbol $branch ](fg:secondary bg:selection)]($style)'
 
 [git_status]
-style = "bg:dark_blue"
-format = '[[($all_status$ahead_behind )](fg:blue bg:dark_blue)]($style)'
+style = "bg:selection"
+format = '[[($all_status$ahead_behind )](fg:secondary bg:selection)]($style)'
 
 [nodejs]
 symbol = ""
-style = "bg:darker_blue"
-format = '[[ $symbol ($version) ](fg:blue bg:darker_blue)]($style)'
+style = "bg:surface"
+format = '[[ $symbol ($version) ](fg:secondary bg:surface)]($style)'
 version_format = 'v${raw}'
 
 [rust]
 symbol = ""
-style = "bg:darker_blue"
-format = '[[ $symbol ($version) ](fg:blue bg:darker_blue)]($style)'
+style = "bg:surface"
+format = '[[ $symbol ($version) ](fg:secondary bg:surface)]($style)'
 version_format = 'v${raw}'
 
 [golang]
 symbol = ""
-style = "bg:darker_blue"
-format = '[[ $symbol ($version) ](fg:blue bg:darker_blue)]($style)'
+style = "bg:surface"
+format = '[[ $symbol ($version) ](fg:secondary bg:surface)]($style)'
 version_format = 'v${raw}'
 
 [php]
 symbol = ""
-style = "bg:darker_blue"
-format = '[[ $symbol ($version) ](fg:blue bg:darker_blue)]($style)'
+style = "bg:surface"
+format = '[[ $symbol ($version) ](fg:secondary bg:surface)]($style)'
 version_format = 'v${raw}'
 
 [time]
 disabled = false
 time_format = "%R" # Hour:Minute Format
-style = "bg:darkest_blue"
-format = '[[  $time ](fg:light_gray bg:darkest_blue)]($style)'
+style = "bg:background"
+format = '[[  $time ](fg:muted bg:background)]($style)'

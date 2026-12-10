@@ -3,7 +3,7 @@ require("nvim-navic").setup({
     auto_attach = true, -- LSPがアタッチされたときに自動的にアタッチする
     auto_attach_callback = nil, -- 自動アタッチ時に呼び出すコールバック関数
   },
-  highlight = true, -- シンボルのハイライト
+  highlight = false, -- 色は lualine 側の color で付ける(Navic* のハイライトは colorscheme が定義しない)
   depth_limit = 9, -- 最大表示深度
   depth_limit_indicator = "...", -- 深度制限を超えた場合に表示する文字列
   separator = " > ", -- ナビゲーション要素間のセパレータ

@@ -1,5 +1,12 @@
--- カラースキーマからの色を取得
-local colors = require("onenord.colors").load()
+-- カラースキーマのハイライトグループから色を取得
+local extract = require("lualine.utils.utils").extract_highlight_colors
+local colors = {
+  bg = extract("Normal", "bg"),
+  fg = extract("Normal", "fg"),
+  surface = extract("StatusLine", "bg"),
+  muted = extract("LineNr", "fg"),
+  accent = extract("CursorLineNr", "fg"),
+}
 
 -- Git差分の情報を取得する
 local function diff_source()
@@ -15,8 +22,8 @@ end
 
 -- バッファタブの色設定
 local switch_color = {
-  active = { fg = colors.bg, bg = colors.green },
-  inactive = { fg = colors.fg, bg = colors.light_gray },
+  active = { fg = colors.bg, bg = colors.accent },
+  inactive = { fg = colors.muted, bg = colors.surface },
 }
 
 require("lualine").setup({
@@ -92,7 +99,7 @@ require("lualine").setup({
           local navic = require("nvim-navic")
           return navic.is_available() and navic.get_location() ~= ""
         end,
-        color = { fg = colors.blue },
+        color = "Function",
       },
     },
     lualine_x = {
@@ -116,7 +123,7 @@ require("lualine").setup({
           dos = "", -- e70f
           mac = "", -- e711
         },
-        color = { bg = colors.green, fg = colors.bg },
+        color = { bg = colors.accent, fg = colors.bg },
         padding = { left = 1, right = 1 },
       },
     },
@@ -177,7 +184,7 @@ require("lualine").setup({
         icon = {
           "",
           color = {
-            fg = colors.orange,
+            fg = colors.accent,
           },
         },
         color = {

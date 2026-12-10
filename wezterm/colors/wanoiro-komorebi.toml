@@ -1,0 +1,43 @@
+# Generated from wanoiro (scripts/build-extras.ts). Do not edit by hand.
+# Put this file in ~/.config/wezterm/colors and set config.color_scheme = "wanoiro-komorebi".
+
+[metadata]
+name = "wanoiro-komorebi"
+origin_url = "https://github.com/tkwsa/wanoiro"
+
+[colors]
+foreground = "#fbfaf5"
+background = "#00552e"
+cursor_bg = "#c5c56a"
+cursor_fg = "#00552e"
+cursor_border = "#c5c56a"
+compose_cursor = "#00a3af"
+selection_bg = "#928c36"
+selection_fg = "#fbfaf5"
+scrollbar_thumb = "#928c36"
+split = "#928c36"
+ansi = ["#0d0015", "#f4b3c2", "#c3d825", "#f8b500", "#bbbcde", "#e7609e", "#00a3af", "#fbfaf5"]
+brights = ["#888e7e", "#f4b3c2", "#c3d825", "#f8b500", "#bbbcde", "#e7609e", "#00a3af", "#fbfaf5"]
+
+[colors.tab_bar]
+background = "#0d0015"
+
+[colors.tab_bar.active_tab]
+bg_color = "#00552e"
+fg_color = "#fbfaf5"
+
+[colors.tab_bar.inactive_tab]
+bg_color = "#0d0015"
+fg_color = "#888e7e"
+
+[colors.tab_bar.inactive_tab_hover]
+bg_color = "#928c36"
+fg_color = "#fbfaf5"
+
+[colors.tab_bar.new_tab]
+bg_color = "#0d0015"
+fg_color = "#888e7e"
+
+[colors.tab_bar.new_tab_hover]
+bg_color = "#928c36"
+fg_color = "#fbfaf5"

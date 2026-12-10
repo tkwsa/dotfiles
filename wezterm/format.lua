@@ -1,4 +1,6 @@
 local wezterm = require('wezterm')
+local colors = require('theme').colors
+local tab_bar = colors.tab_bar
 
 local function BaseName(s)
   return string.gsub(s, '(.*[/\\])(.*)', '%2')
@@ -13,25 +15,21 @@ wezterm.on(
 
 local HEADER =''
 
-local SYMBOL_COLOR = { '#ffb2cc', '#a4a4a4' }
-local FONT_COLOR = { '#dddddd', '#888888' }
-local BACK_COLOR = '#2d2d2d'
-local HOVER_COLOR = '#434343'
 
 wezterm.on(
   'format-tab-title', 
   function(tab, tabs, panes, config, hover, max_width)
-    local index = tab.is_active and 1 or 2
-
-    local bg = hover and HOVER_COLOR or BACK_COLOR
+    local style = tab.is_active and tab_bar.active_tab or (hover and tab_bar.inactive_tab_hover or tab_bar.inactive_tab)
+    local symbol = tab.is_active and colors.cursor_bg or style.fg_color
+    local bg = style.bg_color
     local zoomed = tab.active_pane.is_zoomed and '🔎 ' or ' '
 
     return {
-      { Foreground = { Color = SYMBOL_COLOR[index] } },
+      { Foreground = { Color = symbol } },
       { Background = { Color = bg }},
       { Text = HEADER .. zoomed },
 
-      { Foreground = { Color = FONT_COLOR[index] } },
+      { Foreground = { Color = style.fg_color } },
       { Background = { Color = bg }},
       { Text = BaseName(tab.active_pane.title) },
     }

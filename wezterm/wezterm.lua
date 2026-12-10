@@ -26,7 +26,9 @@ config.use_ime = true
 config.enable_kitty_keyboard = not is_windows
 
 -- colors
-config.color_scheme = "nord"
+local theme = require("theme")
+config.color_schemes = { [theme.name] = theme.colors }
+config.color_scheme = theme.name
 config.window_background_opacity = 0.93
 
 -- font
@@ -39,6 +41,9 @@ config.line_height = 1.0
 config.window_frame = {
   font = wezterm.font({ family = "Roboto", weight = "Bold" }),
   font_size = 11.0,
+  -- fancy tab bar のタイトルバーは color scheme では塗られないため、タブバーの背景色に合わせる
+  active_titlebar_bg = theme.colors.tab_bar.background,
+  inactive_titlebar_bg = theme.colors.tab_bar.background,
 }
 
 -- パフォーマンス設定

@@ -1,14 +1,15 @@
 local wezterm = require('wezterm')
+local colors = require('theme').colors
 
 -- left status
-local DEFAULT_FG = { Color = '#9a9eab' }
-local DEFAULT_BG = { Color = '#333333' }
+local DEFAULT_FG = { Color = colors.tab_bar.inactive_tab.fg_color }
+local DEFAULT_BG = { Color = colors.tab_bar.background }
 
 local SPACE_1 = ' '
 local SPACE_3 = '   '
 
 local HEADER_KEY_NORMAL = { Foreground = DEFAULT_FG, Text = '' }
-local HEADER_LEADER = { Foreground = { Color = '#ffffff' }, Text = '' }
+local HEADER_LEADER = { Foreground = { Color = colors.foreground }, Text = '' }
 local HEADER_IME = { Foreground = DEFAULT_FG, Text = 'あ' }
 
 local function AddIcon(elems, icon)
@@ -36,11 +37,11 @@ end
 
 
 -- right status
-local HEADER_HOST = { Foreground = { Color = '#75b1a9' }, Text = '' }
-local HEADER_CWD = { Foreground = { Color = '#92aac7' }, Text = '' }
-local HEADER_DATE = { Foreground = { Color = '#ffccac' }, Text = '󱪺' }
-local HEADER_TIME = { Foreground = { Color = '#bzbabe' }, Text = '' }
-local HEADER_BATTERY = { Foreground = { Color = '#dfe166' }, Text = '' }
+local HEADER_HOST = { Foreground = { Color = colors.ansi[7] }, Text = '' }
+local HEADER_CWD = { Foreground = { Color = colors.ansi[5] }, Text = '' }
+local HEADER_DATE = { Foreground = { Color = colors.ansi[4] }, Text = '󱪺' }
+local HEADER_TIME = { Foreground = { Color = colors.ansi[6] }, Text = '' }
+local HEADER_BATTERY = { Foreground = { Color = colors.ansi[3] }, Text = '' }
 
 local function AddElement(elems, header, str)
   table.insert(elems, { Foreground = header.Foreground })

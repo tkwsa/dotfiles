@@ -161,6 +161,7 @@ local keys = {
     { key = 'J', mods = 'LEADER', action = act.SendString('\x14\x0a') },
     { key = 'Copy', mods = 'NONE', action = act.CopyTo 'Clipboard' },
     { key = 'Paste', mods = 'NONE', action = act.PasteFrom 'Clipboard' },
+    { key = 'Insert', mods = 'SHIFT', action = act.PasteFrom 'Clipboard' },
 }
 
 if is_windows then

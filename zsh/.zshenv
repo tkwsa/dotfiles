@@ -46,6 +46,14 @@ setopt list_packed
 setopt no_beep
 unsetopt list_types
 
+# WSL has no xdg-open / wslview, so open URLs in Chrome on Windows
+# Use the 8.3 short path: gh and others split $BROWSER on spaces
+wsl_chrome="/mnt/c/PROGRA~1/Google/Chrome/Application/chrome.exe"
+if [[ -n "$WSL_DISTRO_NAME" && -z "$BROWSER" && -x "$wsl_chrome" ]]; then
+  export BROWSER="$wsl_chrome"
+fi
+unset wsl_chrome
+
 # antigen
 export _ANTIGEN_INSTALL_DIR=${HOME}/.local/bin
 

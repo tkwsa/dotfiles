@@ -1,0 +1,126 @@
+; Mac-like keys for Windows (US keyboard): the left Alt key acts as Command
+;
+; - Left Alt + key works like Command + key. Ctrl keeps its normal Windows behavior
+; - Tapping left Alt turns the IME off, and tapping right Alt turns it on
+; - Right Alt + key and Alt+Tab are left as they are
+;
+; This replaces alt-ime-ahk. Do not run both: a key handled here is hidden from
+; alt-ime-ahk, which would then see Alt+C as a tap and switch the IME.
+;
+; Run with /check to register every hotkey and exit without staying resident.
+
+#Requires AutoHotkey v1.1.33+
+#NoEnv
+#SingleInstance Force
+#UseHook
+#MaxHotkeysPerInterval 350
+SendMode Input
+
+; h, m and q are defined below because Windows has no matching Ctrl shortcut
+Hotkey, IfWinNotActive, ahk_exe wezterm-gui.exe
+for _, key in StrSplit("abcdefgijklnoprstuvwxyz1234567890-=,./") {
+  Hotkey, <!%key%, SendCtrl
+}
+for _, key in StrSplit("abcdefgijklnoprstuvwxyz") {
+  Hotkey, <!+%key%, SendCtrl
+}
+Hotkey, IfWinNotActive
+
+if (A_Args[1] = "/check")
+  ExitApp
+return
+
+SendCtrl:
+  SendCmd((InStr(A_ThisHotkey, "+") ? "^+" : "^") . "{" . SubStr(A_ThisHotkey, 0) . "}")
+return
+
+; --- IME: tap Alt ---
+
+; The unassigned key vkE8 keeps an Alt tap from opening the menu bar
+~*LAlt::Send {Blind}{vkE8}
+~*RAlt::Send {Blind}{vkE8}
+
+~*LAlt up::
+  if (A_PriorKey = "LAlt")
+    SetIme(false)
+return
+
+~*RAlt up::
+  if (A_PriorKey = "RAlt")
+    SetIme(true)
+return
+
+; --- All apps ---
+
+<!q::SendCmd("!{F4}")
+<!m::WinMinimize, A
+<!h::WinMinimize, A
+<!+3::SendCmd("#{PrintScreen}")
+<!+4::SendCmd("#+s")
+
+; --- WezTerm: use its Ctrl+Shift bindings, since plain Ctrl belongs to the shell ---
+
+#IfWinActive ahk_exe wezterm-gui.exe
+<!c::SendCmd("^+c")
+<!v::SendCmd("^+v")
+<!f::SendCmd("^+f")
+<!k::SendCmd("^+k")
+<!n::SendCmd("^+n")
+<!r::SendCmd("^+r")
+<!t::SendCmd("^+t")
+<!w::SendCmd("^+w")
+<!1::SendCmd("^+1")
+<!2::SendCmd("^+2")
+<!3::SendCmd("^+3")
+<!4::SendCmd("^+4")
+<!5::SendCmd("^+5")
+<!6::SendCmd("^+6")
+<!7::SendCmd("^+7")
+<!8::SendCmd("^+8")
+<!9::SendCmd("^+9")
+<!0::SendCmd("^0")
+<!-::SendCmd("^-")
+<!=::SendCmd("^=")
+<!+[::SendCmd("^{PgUp}")
+<!+]::SendCmd("^{PgDn}")
+
+; --- Other apps ---
+
+#IfWinNotActive ahk_exe wezterm-gui.exe
+<!Left::SendCmd("{Home}")
+<!Right::SendCmd("{End}")
+<!Up::SendCmd("^{Home}")
+<!Down::SendCmd("^{End}")
+<!+Left::SendCmd("+{Home}")
+<!+Right::SendCmd("+{End}")
+<!+Up::SendCmd("^+{Home}")
+<!+Down::SendCmd("^+{End}")
+<!Backspace::SendCmd("+{Home}{Delete}")
+<!Enter::SendCmd("^{Enter}")
+<![::SendCmd("!{Left}")
+<!]::SendCmd("!{Right}")
+<!+[::SendCmd("^+{Tab}")
+<!+]::SendCmd("^{Tab}")
+<!LButton::SendCmd("^{LButton}")
+#IfWinNotActive
+
+; Alt is still held here and Send presses it again, so mask it once more.
+; Otherwise releasing Alt would open the menu bar
+SendCmd(keys) {
+  Send %keys%
+  Send {Blind}{vkE8}
+}
+
+SetIme(open) {
+  WinGet, hwnd, ID, A
+  thread := DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "Ptr", 0, "UInt")
+  ; GUITHREADINFO: 8 bytes of cbSize and flags, 6 handles, then a 16-byte RECT
+  size := 8 + A_PtrSize * 6 + 16
+  VarSetCapacity(info, size, 0)
+  NumPut(size, info, 0, "UInt")
+  if (DllCall("GetGUIThreadInfo", "UInt", thread, "Ptr", &info) && focus := NumGet(info, 8 + A_PtrSize, "Ptr"))
+    hwnd := focus
+  ime := DllCall("imm32\ImmGetDefaultIMEWnd", "Ptr", hwnd, "Ptr")
+  ; WM_IME_CONTROL, IMC_SETOPENSTATUS. The timeout keeps a hung app from blocking the keyboard
+  DllCall("SendMessageTimeout", "Ptr", ime, "UInt", 0x283, "Ptr", 0x6, "Ptr", open, "UInt", 0x2, "UInt", 200, "Ptr*", 0)
+}

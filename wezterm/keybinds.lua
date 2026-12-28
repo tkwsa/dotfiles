@@ -177,6 +177,20 @@ if is_windows then
 
   -- Windows 標準に合わせて F11 でフルスクリーン切り替え
   table.insert(keys, { key = "F11", mods = "NONE", action = act.ToggleFullScreen })
+
+  -- Paste with Ctrl+V, except in Neovim where it starts a blockwise selection.
+  -- Processes inside WSL are not visible from here, so tmux marks Neovim in the title
+  table.insert(keys, {
+    key = "v",
+    mods = "CTRL",
+    action = wezterm.action_callback(function(window, pane)
+      if pane:get_title():find("[nvim] ", 1, true) == 1 then
+        window:perform_action(act.SendKey({ key = "v", mods = "CTRL" }), pane)
+      else
+        window:perform_action(act.PasteFrom("Clipboard"), pane)
+      end
+    end),
+  })
 end
 
 return {

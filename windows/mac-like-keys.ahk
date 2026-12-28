@@ -13,7 +13,8 @@
 ; - Alt+Tab is left as it is
 ;
 ; Limits: Alt+drag becomes a Ctrl+click, and nothing here works while a window
-; running as administrator is active.
+; running as administrator is active. If Alt seems stuck after such a window, tap the
+; keys next to Space once.
 ;
 ; This replaces alt-ime-ahk. Do not run both: a key handled here is hidden from
 ; alt-ime-ahk, which would then see Alt+C as a tap and switch the IME.
@@ -95,6 +96,9 @@ return
 
 ; KeyWait stops key repeat from also hitting the windows behind
 !q::
+  ; Closing is hard to undo, so also ignore a Q that follows right after another
+  if (A_PriorHotkey = A_ThisHotkey && A_TimeSincePriorHotkey < 700)
+    return
   SendCmd("!{F4}")
   KeyWait, q
 return
@@ -229,10 +233,17 @@ SendCmd(keys) {
   Critical
   Send {Blind}{vkE8}{LAlt up}{RAlt up}
   Send %keys%
-  if (held.LAlt || GetKeyState("LAlt", "P"))
-    Send {Blind}{LAlt down}{vkE8}
-  if (held.RAlt || GetKeyState("RAlt", "P"))
-    Send {Blind}{RAlt down}{vkE8}
+  for _, alt in ["LAlt", "RAlt"] {
+    if !(held[alt] || GetKeyState(alt, "P"))
+      continue
+    Send {Blind}{%alt% down}{vkE8}
+    ; A real Alt may have been released just before it was pressed again here
+    if !(held[alt] || GetKeyState(alt, "P"))
+      Send {Blind}{%alt% up}
+  }
+  ; Critical lasts for the whole thread. Left on, it would queue the key repeats that
+  ; KeyWait is there to drop, and Alt+Q would then close several windows
+  Critical, Off
 }
 
 ; Activate the rearmost window of the same app, so that repeating it cycles through them.

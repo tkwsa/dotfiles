@@ -4,6 +4,9 @@
 ; - Tapping left Alt turns the IME off, and tapping right Alt turns it on
 ; - Right Alt + key and Alt+Tab are left as they are
 ;
+; Limits: Alt+drag becomes a Ctrl+click, and nothing here works while a window
+; running as administrator is active.
+;
 ; This replaces alt-ime-ahk. Do not run both: a key handled here is hidden from
 ; alt-ime-ahk, which would then see Alt+C as a tap and switch the IME.
 ;
@@ -16,8 +19,15 @@
 #MaxHotkeysPerInterval 350
 SendMode Input
 
+; Windows where left Alt must not turn into Ctrl: WezTerm has its own bindings
+; below, and the Alt+Tab switcher needs the arrow keys and clicks
+GroupAdd, NoCtrl, ahk_exe wezterm-gui.exe
+GroupAdd, NoCtrl, ahk_class XamlExplorerHostIslandWindow
+GroupAdd, NoCtrl, ahk_class MultitaskingViewFrame
+GroupAdd, NoCtrl, ahk_class TaskSwitcherWnd
+
 ; h, m and q are defined below because Windows has no matching Ctrl shortcut
-Hotkey, IfWinNotActive, ahk_exe wezterm-gui.exe
+Hotkey, IfWinNotActive, ahk_group NoCtrl
 for _, key in StrSplit("abcdefgijklnoprstuvwxyz1234567890-=,./") {
   Hotkey, <!%key%, SendCtrl
 }
@@ -52,9 +62,22 @@ return
 
 ; --- All apps ---
 
-<!q::SendCmd("!{F4}")
-<!m::WinMinimize, A
-<!h::WinMinimize, A
+; KeyWait stops key repeat from also hitting the windows behind
+<!q::
+  SendCmd("!{F4}")
+  KeyWait, q
+return
+
+<!m::
+  WinMinimize, A
+  KeyWait, m
+return
+
+<!h::
+  WinMinimize, A
+  KeyWait, h
+return
+
 <!+3::SendCmd("#{PrintScreen}")
 <!+4::SendCmd("#+s")
 
@@ -86,7 +109,7 @@ return
 
 ; --- Other apps ---
 
-#IfWinNotActive ahk_exe wezterm-gui.exe
+#IfWinNotActive ahk_group NoCtrl
 <!Left::SendCmd("{Home}")
 <!Right::SendCmd("{End}")
 <!Up::SendCmd("^{Home}")

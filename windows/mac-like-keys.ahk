@@ -3,7 +3,7 @@
 ; - Left Alt acts as Command
 ; - Right Alt acts as Option: with the arrows and Backspace / Delete it works by word
 ; - Ctrl + A, E, F, B, N, P, H, D and K move the cursor and delete as on macOS, except
-;   in terminals. Other Ctrl shortcuts, such as Ctrl+V, keep their Windows behavior
+;   in WezTerm, Windows Terminal and the console. Other Ctrl shortcuts, such as Ctrl+V, keep their Windows behavior
 ; - Ctrl + Left / Right switches the virtual desktop
 ; - Tapping left Alt turns the IME off, and tapping right Alt turns it on
 ; - Alt+Tab is left as it is
@@ -34,6 +34,14 @@ GroupAdd, NoCtrl, ahk_class TaskSwitcherWnd
 GroupAdd, NoCursorKeys, ahk_group NoCtrl
 GroupAdd, NoCursorKeys, ahk_exe WindowsTerminal.exe
 GroupAdd, NoCursorKeys, ahk_class ConsoleWindowClass
+
+; Selecting to the end of the line and deleting would remove files, mails or cells here
+GroupAdd, NoKill, ahk_group NoCursorKeys
+GroupAdd, NoKill, ahk_exe explorer.exe
+GroupAdd, NoKill, ahk_class #32770
+GroupAdd, NoKill, ahk_exe EXCEL.EXE
+GroupAdd, NoKill, ahk_exe OUTLOOK.EXE
+GroupAdd, NoKill, ahk_exe olk.exe
 
 ; h, m and q are defined below because Windows has no matching Ctrl shortcut
 Hotkey, IfWinNotActive, ahk_group NoCtrl
@@ -92,8 +100,16 @@ return
 <!Space::SendCmd("#s")
 ; sc029 is the ` key
 <!sc029::NextWindowOfApp()
-^Left::Send ^#{Left}
-^Right::Send ^#{Right}
+
+^Left::
+  Send ^#{Left}
+  KeyWait, Left
+return
+
+^Right::
+  Send ^#{Right}
+  KeyWait, Right
+return
 
 ; --- WezTerm: use its Ctrl+Shift bindings, since plain Ctrl belongs to the shell ---
 
@@ -132,7 +148,6 @@ return
 <!+Right::SendCmd("+{End}")
 <!+Up::SendCmd("^+{Home}")
 <!+Down::SendCmd("^+{End}")
-<!Backspace::SendCmd("+{Home}{Delete}")
 <!Enter::SendCmd("^{Enter}")
 <![::SendCmd("!{Left}")
 <!]::SendCmd("!{Right}")
@@ -157,8 +172,11 @@ return
 ^n::Send {Down}
 ^p::Send {Up}
 ^h::Send {Backspace}
+
+#IfWinNotActive ahk_group NoKill
 ^d::Send {Delete}
 ^k::Send +{End}{Delete}
+<!Backspace::SendCmd("+{Home}{Backspace}")
 #IfWinNotActive
 
 ; Alt is still held here and Send presses it again, so mask it once more.
@@ -168,25 +186,35 @@ SendCmd(keys) {
   Send {Blind}{vkE8}
 }
 
-; Activate the rearmost window of the same app, so that repeating it visits them all.
-; Matching the class too keeps the desktop and taskbar out when Explorer is active
+; Activate the rearmost window of the same app, so that repeating it cycles through them.
+; Store apps share ApplicationFrameHost.exe, so they count as one app
 NextWindowOfApp() {
   WinGet, exe, ProcessName, A
-  WinGetClass, class, A
-  WinGet, id, List, ahk_class %class% ahk_exe %exe%
+  target := "ahk_exe " . exe
+  ; Keep the desktop and taskbar out
+  if (exe = "explorer.exe")
+    target := "ahk_class CabinetWClass " . target
+  WinGet, id, List, %target%
   Loop, %id% {
     i := id - A_Index + 1
-    hwnd := id%i%
-    WinGet, state, MinMax, ahk_id %hwnd%
-    ; DWMWA_CLOAKED is set for windows on another virtual desktop
-    cloaked := 0
-    DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 14, "UInt*", cloaked, "UInt", 4)
-    if (state != -1 && !cloaked) {
-      WinActivate, ahk_id %hwnd%
+    if (IsSwitchable(id%i%)) {
+      WinActivate, % "ahk_id " . id%i%
       break
     }
   }
   Send {Blind}{vkE8}
+}
+
+IsSwitchable(hwnd) {
+  WinGet, state, MinMax, ahk_id %hwnd%
+  WinGet, style, Style, ahk_id %hwnd%
+  WinGet, exStyle, ExStyle, ahk_id %hwnd%
+  ; DWMWA_CLOAKED is set for windows on another virtual desktop
+  cloaked := 0
+  DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 14, "UInt*", cloaked, "UInt", 4)
+  owner := DllCall("GetWindow", "Ptr", hwnd, "UInt", 4, "Ptr")
+  ; WS_DISABLED, then WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW
+  return state != -1 && !cloaked && !owner && !(style & 0x8000000) && !(exStyle & 0x8000080)
 }
 
 SetIme(open) {

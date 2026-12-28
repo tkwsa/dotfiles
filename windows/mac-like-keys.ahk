@@ -8,6 +8,8 @@
 ; - Other Ctrl shortcuts, such as Ctrl+V, keep their Windows behavior
 ; - Ctrl + Left / Right switches the virtual desktop
 ; - Tapping left Alt turns the IME off, and tapping right Alt turns it on
+; - The Mac Eisu / Kana keys (LANG2 / LANG1), which an HHKB can send from the keys next
+;   to Space, act as left / right Alt while held and switch the IME when tapped
 ; - Alt+Tab is left as it is
 ;
 ; Limits: Alt+drag becomes a Ctrl+click, and nothing here works while a window
@@ -23,7 +25,12 @@
 #SingleInstance Force
 #UseHook
 #MaxHotkeysPerInterval 350
-SendMode Input
+; SendInput would remove the keyboard hook for a moment and lose track of the held keys
+SendMode Event
+SetKeyDelay, -1
+
+; Alt keys held through Eisu / Kana
+held := {LAlt: false, RAlt: false}
 
 GroupAdd, WindowsConsoles, ahk_exe WindowsTerminal.exe
 GroupAdd, WindowsConsoles, ahk_class ConsoleWindowClass
@@ -77,6 +84,12 @@ return
   if (A_PriorKey = "RAlt")
     SetIme(true)
 return
+
+; vk1A is Eisu (IME off) and vk16 is Kana (IME on)
+*vk1A::HoldAsAlt("LAlt")
+*vk16::HoldAsAlt("RAlt")
+*vk1A up::ReleaseAlt("LAlt")
+*vk16 up::ReleaseAlt("RAlt")
 
 ; --- All apps ---
 
@@ -188,11 +201,38 @@ return
 <!Backspace::SendCmd("+{Home}{Backspace}")
 #IfWinNotActive
 
-; Alt is still held here and Send presses it again, so mask it once more.
-; Otherwise releasing Alt would open the menu bar
+; SendLevel 1 lets the hotkeys in this script see the Alt key sent here, so the
+; shortcuts and the IME taps above work the same as with a real Alt key
+HoldAsAlt(alt) {
+  global held
+  ; Key repeat calls this again while the key is held
+  if (held[alt])
+    return
+  held[alt] := true
+  SendLevel 1
+  Send {Blind}{%alt% down}
+}
+
+ReleaseAlt(alt) {
+  global held
+  held[alt] := false
+  SendLevel 1
+  Send {Blind}{%alt% up}
+}
+
+; Send keys without the held Alt. Send does not lift an Alt that this script pressed,
+; so lift it here and press it again if the key is still held. The unassigned key vkE8
+; keeps these Alt presses from opening the menu bar
 SendCmd(keys) {
+  global held
+  ; Handle the release of Alt after this, or it could stay pressed
+  Critical
+  Send {Blind}{vkE8}{LAlt up}{RAlt up}
   Send %keys%
-  Send {Blind}{vkE8}
+  if (held.LAlt || GetKeyState("LAlt", "P"))
+    Send {Blind}{LAlt down}{vkE8}
+  if (held.RAlt || GetKeyState("RAlt", "P"))
+    Send {Blind}{RAlt down}{vkE8}
 }
 
 ; Activate the rearmost window of the same app, so that repeating it cycles through them.

@@ -1,8 +1,12 @@
-; Mac-like keys for Windows (US keyboard): the left Alt key acts as Command
+; Mac-like keys for Windows (US keyboard)
 ;
-; - Left Alt + key works like Command + key. Ctrl keeps its normal Windows behavior
+; - Left Alt acts as Command
+; - Right Alt acts as Option: with the arrows and Backspace / Delete it works by word
+; - Ctrl + A, E, F, B, N, P, H, D and K move the cursor and delete as on macOS, except
+;   in terminals. Other Ctrl shortcuts, such as Ctrl+V, keep their Windows behavior
+; - Ctrl + Left / Right switches the virtual desktop
 ; - Tapping left Alt turns the IME off, and tapping right Alt turns it on
-; - Right Alt + key and Alt+Tab are left as they are
+; - Alt+Tab is left as it is
 ;
 ; Limits: Alt+drag becomes a Ctrl+click, and nothing here works while a window
 ; running as administrator is active.
@@ -25,6 +29,11 @@ GroupAdd, NoCtrl, ahk_exe wezterm-gui.exe
 GroupAdd, NoCtrl, ahk_class XamlExplorerHostIslandWindow
 GroupAdd, NoCtrl, ahk_class MultitaskingViewFrame
 GroupAdd, NoCtrl, ahk_class TaskSwitcherWnd
+
+; Terminals handle Ctrl + letter themselves
+GroupAdd, NoCursorKeys, ahk_group NoCtrl
+GroupAdd, NoCursorKeys, ahk_exe WindowsTerminal.exe
+GroupAdd, NoCursorKeys, ahk_class ConsoleWindowClass
 
 ; h, m and q are defined below because Windows has no matching Ctrl shortcut
 Hotkey, IfWinNotActive, ahk_group NoCtrl
@@ -80,6 +89,11 @@ return
 
 <!+3::SendCmd("#{PrintScreen}")
 <!+4::SendCmd("#+s")
+<!Space::SendCmd("#s")
+; sc029 is the ` key
+<!sc029::NextWindowOfApp()
+^Left::Send ^#{Left}
+^Right::Send ^#{Right}
 
 ; --- WezTerm: use its Ctrl+Shift bindings, since plain Ctrl belongs to the shell ---
 
@@ -125,12 +139,53 @@ return
 <!+[::SendCmd("^+{Tab}")
 <!+]::SendCmd("^{Tab}")
 <!LButton::SendCmd("^{LButton}")
+
+>!Left::SendCmd("^{Left}")
+>!Right::SendCmd("^{Right}")
+>!+Left::SendCmd("^+{Left}")
+>!+Right::SendCmd("^+{Right}")
+>!Backspace::SendCmd("^{Backspace}")
+>!Delete::SendCmd("^{Delete}")
+
+; --- Cursor keys with Ctrl: everywhere but terminals ---
+
+#IfWinNotActive ahk_group NoCursorKeys
+^a::Send {Home}
+^e::Send {End}
+^f::Send {Right}
+^b::Send {Left}
+^n::Send {Down}
+^p::Send {Up}
+^h::Send {Backspace}
+^d::Send {Delete}
+^k::Send +{End}{Delete}
 #IfWinNotActive
 
 ; Alt is still held here and Send presses it again, so mask it once more.
 ; Otherwise releasing Alt would open the menu bar
 SendCmd(keys) {
   Send %keys%
+  Send {Blind}{vkE8}
+}
+
+; Activate the rearmost window of the same app, so that repeating it visits them all.
+; Matching the class too keeps the desktop and taskbar out when Explorer is active
+NextWindowOfApp() {
+  WinGet, exe, ProcessName, A
+  WinGetClass, class, A
+  WinGet, id, List, ahk_class %class% ahk_exe %exe%
+  Loop, %id% {
+    i := id - A_Index + 1
+    hwnd := id%i%
+    WinGet, state, MinMax, ahk_id %hwnd%
+    ; DWMWA_CLOAKED is set for windows on another virtual desktop
+    cloaked := 0
+    DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 14, "UInt*", cloaked, "UInt", 4)
+    if (state != -1 && !cloaked) {
+      WinActivate, ahk_id %hwnd%
+      break
+    }
+  }
   Send {Blind}{vkE8}
 }
 

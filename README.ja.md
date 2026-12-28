@@ -86,7 +86,7 @@ git config --global core.hooksPath ~/.config/git/hooks
 - フォントは Windows 側に入れる
 - `setup.sh` は WSL 内で実行する。WezTerm の設定は WSL 上のファイルを直接読むので、Windows 側にコピーは要らない
 - WSL のディストリビューション名を変えた場合は `wezterm/wezterm.lua` の `config.default_domain` も合わせる
-- Mac 風のキー操作（左 Alt を Command 代わりにする）を使うには、AutoHotkey v1.1 を入れて `windows/mac-like-keys.ahk` をスタートアップフォルダ（`shell:startup`）にコピーする。alt-ime-ahk の IME 切り替えも含むので、同時には動かさない
+- Mac 風のキー操作（左 Alt を Command、右 Alt を Option 代わりにし、Ctrl でカーソルを動かす）を使うには、AutoHotkey v1.1 を入れて `windows/mac-like-keys.ahk` をスタートアップフォルダ（`shell:startup`）にコピーする。alt-ime-ahk の IME 切り替えも含むので、同時には動かさない
 
 ## Requirements
 

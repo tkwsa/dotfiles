@@ -161,6 +161,7 @@ local keys = {
     { key = 'J', mods = 'LEADER', action = act.SendString('\x14\x0a') },
     { key = 'Copy', mods = 'NONE', action = act.CopyTo 'Clipboard' },
     { key = 'Paste', mods = 'NONE', action = act.PasteFrom 'Clipboard' },
+    { key = 'Insert', mods = 'SHIFT', action = act.PasteFrom 'Clipboard' },
 }
 
 if is_windows then
@@ -176,6 +177,21 @@ if is_windows then
 
   -- Windows 標準に合わせて F11 でフルスクリーン切り替え
   table.insert(keys, { key = "F11", mods = "NONE", action = act.ToggleFullScreen })
+
+  -- Paste with Ctrl+V, except in Neovim and tmux copy mode where it selects a block.
+  -- Processes inside WSL are not visible from here, so tmux marks them in the title.
+  -- Neovim opened from the lazygit popup is not marked; use Ctrl+Q there
+  table.insert(keys, {
+    key = "v",
+    mods = "CTRL",
+    action = wezterm.action_callback(function(window, pane)
+      if pane:get_title():find("[C-v] ", 1, true) == 1 then
+        window:perform_action(act.SendKey({ key = "v", mods = "CTRL" }), pane)
+      else
+        window:perform_action(act.PasteFrom("Clipboard"), pane)
+      end
+    end),
+  })
 end
 
 return {

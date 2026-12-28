@@ -86,7 +86,7 @@ git config --global core.hooksPath ~/.config/git/hooks
 - Install the fonts on the Windows side
 - Run `setup.sh` inside WSL. WezTerm reads the config files directly from WSL, so nothing needs to be copied to Windows
 - If you use a different WSL distribution name, update `config.default_domain` in `wezterm/wezterm.lua` as well
-- For Mac-like keys (left Alt as Command, right Alt as Option, Ctrl for cursor movement), install AutoHotkey v1.1 and copy `windows/mac-like-keys.ahk` to the Startup folder (`shell:startup`). It includes the IME switching of alt-ime-ahk, so do not run both
+- For Mac-like keys (Alt as Command, right Alt + arrows as Option, Ctrl for cursor movement), install AutoHotkey v1.1 and copy `windows/mac-like-keys.ahk` to the Startup folder (`shell:startup`). It includes the IME switching of alt-ime-ahk, so do not run both
 
 ## Requirements
 

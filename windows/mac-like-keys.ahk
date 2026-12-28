@@ -1,7 +1,7 @@
 ; Mac-like keys for Windows (US keyboard)
 ;
-; - Left Alt acts as Command
-; - Right Alt acts as Option: with the arrows and Backspace / Delete it works by word
+; - Both Alt keys act as Command
+; - Right Alt acts as Option only with the arrows and Backspace / Delete: it works by word
 ; - Ctrl + A, E, F, B, N, P, H, D and K move the cursor and delete as on macOS, except
 ;   in WezTerm, Windows Terminal and the console. Other Ctrl shortcuts, such as Ctrl+V, keep their Windows behavior
 ; - Ctrl + Left / Right switches the virtual desktop
@@ -23,7 +23,7 @@
 #MaxHotkeysPerInterval 350
 SendMode Input
 
-; Windows where left Alt must not turn into Ctrl: WezTerm has its own bindings
+; Windows where Alt must not turn into Ctrl: WezTerm has its own bindings
 ; below, and the Alt+Tab switcher needs the arrow keys and clicks
 GroupAdd, NoCtrl, ahk_exe wezterm-gui.exe
 GroupAdd, NoCtrl, ahk_class XamlExplorerHostIslandWindow
@@ -46,10 +46,10 @@ GroupAdd, NoKill, ahk_exe olk.exe
 ; h, m and q are defined below because Windows has no matching Ctrl shortcut
 Hotkey, IfWinNotActive, ahk_group NoCtrl
 for _, key in StrSplit("abcdefgijklnoprstuvwxyz1234567890-=,./") {
-  Hotkey, <!%key%, SendCtrl
+  Hotkey, !%key%, SendCtrl
 }
 for _, key in StrSplit("abcdefgijklnoprstuvwxyz") {
-  Hotkey, <!+%key%, SendCtrl
+  Hotkey, !+%key%, SendCtrl
 }
 Hotkey, IfWinNotActive
 
@@ -80,26 +80,26 @@ return
 ; --- All apps ---
 
 ; KeyWait stops key repeat from also hitting the windows behind
-<!q::
+!q::
   SendCmd("!{F4}")
   KeyWait, q
 return
 
-<!m::
+!m::
   WinMinimize, A
   KeyWait, m
 return
 
-<!h::
+!h::
   WinMinimize, A
   KeyWait, h
 return
 
-<!+3::SendCmd("#{PrintScreen}")
-<!+4::SendCmd("#+s")
-<!Space::SendCmd("#s")
+!+3::SendCmd("#{PrintScreen}")
+!+4::SendCmd("#+s")
+!Space::SendCmd("#s")
 ; sc029 is the ` key
-<!sc029::NextWindowOfApp()
+!sc029::NextWindowOfApp()
 
 ^Left::
   Send ^#{Left}
@@ -114,28 +114,28 @@ return
 ; --- WezTerm: use its Ctrl+Shift bindings, since plain Ctrl belongs to the shell ---
 
 #IfWinActive ahk_exe wezterm-gui.exe
-<!c::SendCmd("^+c")
-<!v::SendCmd("^+v")
-<!f::SendCmd("^+f")
-<!k::SendCmd("^+k")
-<!n::SendCmd("^+n")
-<!r::SendCmd("^+r")
-<!t::SendCmd("^+t")
-<!w::SendCmd("^+w")
-<!1::SendCmd("^+1")
-<!2::SendCmd("^+2")
-<!3::SendCmd("^+3")
-<!4::SendCmd("^+4")
-<!5::SendCmd("^+5")
-<!6::SendCmd("^+6")
-<!7::SendCmd("^+7")
-<!8::SendCmd("^+8")
-<!9::SendCmd("^+9")
-<!0::SendCmd("^0")
-<!-::SendCmd("^-")
-<!=::SendCmd("^=")
-<!+[::SendCmd("^{PgUp}")
-<!+]::SendCmd("^{PgDn}")
+!c::SendCmd("^+c")
+!v::SendCmd("^+v")
+!f::SendCmd("^+f")
+!k::SendCmd("^+k")
+!n::SendCmd("^+n")
+!r::SendCmd("^+r")
+!t::SendCmd("^+t")
+!w::SendCmd("^+w")
+!1::SendCmd("^+1")
+!2::SendCmd("^+2")
+!3::SendCmd("^+3")
+!4::SendCmd("^+4")
+!5::SendCmd("^+5")
+!6::SendCmd("^+6")
+!7::SendCmd("^+7")
+!8::SendCmd("^+8")
+!9::SendCmd("^+9")
+!0::SendCmd("^0")
+!-::SendCmd("^-")
+!=::SendCmd("^=")
+!+[::SendCmd("^{PgUp}")
+!+]::SendCmd("^{PgDn}")
 
 ; --- Other apps ---
 
@@ -148,12 +148,12 @@ return
 <!+Right::SendCmd("+{End}")
 <!+Up::SendCmd("^+{Home}")
 <!+Down::SendCmd("^+{End}")
-<!Enter::SendCmd("^{Enter}")
-<![::SendCmd("!{Left}")
-<!]::SendCmd("!{Right}")
-<!+[::SendCmd("^+{Tab}")
-<!+]::SendCmd("^{Tab}")
-<!LButton::SendCmd("^{LButton}")
+!Enter::SendCmd("^{Enter}")
+![::SendCmd("!{Left}")
+!]::SendCmd("!{Right}")
+!+[::SendCmd("^+{Tab}")
+!+]::SendCmd("^{Tab}")
+!LButton::SendCmd("^{LButton}")
 
 >!Left::SendCmd("^{Left}")
 >!Right::SendCmd("^{Right}")

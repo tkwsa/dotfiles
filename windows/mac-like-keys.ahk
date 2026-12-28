@@ -3,7 +3,9 @@
 ; - Both Alt keys act as Command
 ; - Right Alt acts as Option only with the arrows and Backspace / Delete: it works by word
 ; - Ctrl + A, E, F, B, N, P, H, D and K move the cursor and delete as on macOS, except
-;   in WezTerm, Windows Terminal and the console. Other Ctrl shortcuts, such as Ctrl+V, keep their Windows behavior
+;   in WezTerm, Windows Terminal and the console. D and K are also
+;   left alone in Explorer, file dialogs, Excel and Outlook (see NoKill)
+; - Other Ctrl shortcuts, such as Ctrl+V, keep their Windows behavior
 ; - Ctrl + Left / Right switches the virtual desktop
 ; - Tapping left Alt turns the IME off, and tapping right Alt turns it on
 ; - Alt+Tab is left as it is
@@ -23,20 +25,19 @@
 #MaxHotkeysPerInterval 350
 SendMode Input
 
-; Windows where Alt must not turn into Ctrl: WezTerm has its own bindings
-; below, and the Alt+Tab switcher needs the arrow keys and clicks
+GroupAdd, WindowsConsoles, ahk_exe WindowsTerminal.exe
+GroupAdd, WindowsConsoles, ahk_class ConsoleWindowClass
+
+; Windows that keep their own keys: terminals use Ctrl + letter themselves and have
+; separate Command bindings below, and the Alt+Tab switcher needs the arrows and clicks
 GroupAdd, NoCtrl, ahk_exe wezterm-gui.exe
+GroupAdd, NoCtrl, ahk_group WindowsConsoles
 GroupAdd, NoCtrl, ahk_class XamlExplorerHostIslandWindow
 GroupAdd, NoCtrl, ahk_class MultitaskingViewFrame
 GroupAdd, NoCtrl, ahk_class TaskSwitcherWnd
 
-; Terminals handle Ctrl + letter themselves
-GroupAdd, NoCursorKeys, ahk_group NoCtrl
-GroupAdd, NoCursorKeys, ahk_exe WindowsTerminal.exe
-GroupAdd, NoCursorKeys, ahk_class ConsoleWindowClass
-
 ; Selecting to the end of the line and deleting would remove files, mails or cells here
-GroupAdd, NoKill, ahk_group NoCursorKeys
+GroupAdd, NoKill, ahk_group NoCtrl
 GroupAdd, NoKill, ahk_exe explorer.exe
 GroupAdd, NoKill, ahk_class #32770
 GroupAdd, NoKill, ahk_exe EXCEL.EXE
@@ -137,6 +138,16 @@ return
 !+[::SendCmd("^{PgUp}")
 !+]::SendCmd("^{PgDn}")
 
+; --- Windows Terminal and the console ---
+
+#IfWinActive ahk_group WindowsConsoles
+!c::SendCmd("^+c")
+!v::SendCmd("^+v")
+!f::SendCmd("^+f")
+!n::SendCmd("^+n")
+!t::SendCmd("^+t")
+!w::SendCmd("^+w")
+
 ; --- Other apps ---
 
 #IfWinNotActive ahk_group NoCtrl
@@ -162,9 +173,7 @@ return
 >!Backspace::SendCmd("^{Backspace}")
 >!Delete::SendCmd("^{Delete}")
 
-; --- Cursor keys with Ctrl: everywhere but terminals ---
-
-#IfWinNotActive ahk_group NoCursorKeys
+; Cursor keys with Ctrl
 ^a::Send {Home}
 ^e::Send {End}
 ^f::Send {Right}
